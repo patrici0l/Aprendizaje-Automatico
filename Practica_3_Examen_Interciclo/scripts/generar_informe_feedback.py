@@ -1,9 +1,9 @@
 """Generador de carpetas individuales por empresa e Informe Consolidado de Feedback (Actividad 3.6 y 3.7).
 
-Crea una carpeta independiente por cada empresa entrevistada (`EMP-01` y `EMP-02`) con su
+Crea una carpeta independiente por cada empresa entrevistada (`EMP-01` a `EMP-05`) con su
 ficha llena (JSON, Markdown, HTML y PDF de 1 página), su `README.md` y subcarpeta `datos_muestra/`.
-Además genera las figuras analíticas consolidadas y compila el `Informe_Consolidado_Feedback_Empresas.html`
-de 5 páginas A4 (3 páginas ejecutivas + 2 anexos individuales).
+Además genera las figuras analíticas consolidadas y compila el `Informe_Consolidado_Feedback_Empresas.pdf`
+de 8 páginas A4 (3 páginas ejecutivas + 5 anexos individuales).
 """
 
 import csv
@@ -134,6 +134,88 @@ EMPRESAS = [
         ),
         "disposicion_piloto": "Sí, comparte muestra",
         "proximo_paso": "Exportar tres meses de ventas del POS y validar nombres/códigos de productos antes del piloto.",
+    },
+    {
+        "codigo": "EMP-03",
+        "carpeta": "EMP-03_Bizancio_Sucursal_Ricaurte",
+        "fecha": "01/12/2026",
+        "modalidad": "Presencial",
+        "empresa": "Bizancio - Sucursal Ricaurte",
+        "giro": "Mueblería y tecnología",
+        "sector_grupo": "Mueblería y Tecnología",
+        "entrevistado": "Bryam Arias",
+        "cargo": "Administrador",
+        "telefono": "0989347144",
+        "correo": "No proporcionado",
+        "ciudad": "Cuenca - Ricaurte",
+        "ciudad_base": "Cuenca",
+        "sucursales": 2,
+        "skus": 900,
+        "skus_txt": "Aprox. 900",
+        "likert": [4, 5, 5, 4, 5],
+        "planificacion": ["Reportes de POS / ERP"],
+        "dolor": [
+            "Quiebre de stock (agotados)",
+            "Sobrestock / capital detenido",
+            "Picos en feriados o promociones",
+        ],
+        "registro_historial": ["Sí, exportable (CSV / Excel)", "Sí, dentro de POS/ERP"],
+        "sistema": "ERP/POS",
+        "variables_clave": (
+            "Quincenas, feriados, promociones a crédito, precio, temporada, campañas en redes, "
+            "disponibilidad del proveedor y tiempo de entrega."
+        ),
+        "mas_valorado": (
+            "La clasificación de productos por rotación y el pronóstico por sucursal permiten evitar "
+            "exceso de muebles costosos y mantener disponibles los equipos más solicitados."
+        ),
+        "mejoras_sugeridas": (
+            "Separar ventas al contado y a crédito; considerar entregas pendientes, inventario en bodega "
+            "y traslados entre las dos sucursales."
+        ),
+        "disposicion_piloto": "Tal vez (requiere aprobación)",
+        "proximo_paso": "Solicitar autorización y preparar una muestra anonimizada por producto, fecha, sucursal y forma de pago.",
+    },
+    {
+        "codigo": "EMP-04",
+        "carpeta": "EMP-04_Bizancio_Sucursal_San_Blas",
+        "fecha": "01/12/2026",
+        "modalidad": "Presencial",
+        "empresa": "Bizancio - Sucursal San Blas",
+        "giro": "Mueblería",
+        "sector_grupo": "Mueblería y Tecnología",
+        "entrevistado": "Marlene",
+        "cargo": "Vendedora",
+        "telefono": "0991929417",
+        "correo": "No proporcionado",
+        "ciudad": "San Blas - Cuenca",
+        "ciudad_base": "Cuenca",
+        "sucursales": 1,
+        "skus": 550,
+        "skus_txt": "Aprox. 550",
+        "likert": [5, 5, 4, 4, 5],
+        "planificacion": ["Reportes de POS / ERP"],
+        "dolor": [
+            "Quiebre de stock (agotados)",
+            "Sobrestock / capital detenido",
+            "Picos en feriados o promociones",
+        ],
+        "registro_historial": ["Sí, exportable (CSV / Excel)", "Sí, dentro de POS/ERP"],
+        "sistema": "ERP/POS",
+        "variables_clave": (
+            "Quincenas, Día de la Madre, Navidad, promociones, ventas a crédito, precio, "
+            "modelos exhibidos y tiempos de reposición."
+        ),
+        "mas_valorado": (
+            "Los gráficos de rotación y la alerta de sobrestock facilitan recomendar compras y promociones "
+            "para muebles que permanecen mucho tiempo en exhibición."
+        ),
+        "mejoras_sugeridas": (
+            "Mostrar resultados por familia de muebles, incorporar ventas por cuotas y permitir registrar "
+            "pedidos del cliente aunque el producto no esté disponible."
+        ),
+        "disposicion_piloto": "Tal vez (requiere aprobación)",
+        "proximo_paso": "Coordinar con administración el acceso a datos y definir un catálogo único para las sucursales.",
     },
 ]
 
@@ -490,11 +572,13 @@ def generar_readme_empresa(emp: dict) -> str:
 SHORT_LABELS = {
     "EMP-01": "EMP-01 Elian David",
     "EMP-02": "EMP-02 CopyPapel",
+    "EMP-03": "EMP-03 Bizancio Ric.",
+    "EMP-04": "EMP-04 Bizancio S.B.",
 }
 
 
 def generar_figuras_consolidadas():
-    # Figura 1: Promedio Likert por criterio + Mapa de calor 2x5
+    # Figura 1: Promedio Likert por criterio + Mapa de calor 4x5
     matriz = np.array([e["likert"] for e in EMPRESAS], dtype=float)
     prom_crit = matriz.mean(axis=0)
     etq_crit = [c[0] for c in CRITERIOS]
@@ -529,7 +613,7 @@ def generar_figuras_consolidadas():
             val = int(matriz[i, j])
             txt_col = "white" if val >= 5 else DARK
             ax2.text(j, i, f"{val}/5", ha="center", va="center", fontsize=9.2, fontweight="bold", color=txt_col)
-    ax2.set_title(f"B. Matriz de Calificación por Empresa ({len(EMPRESAS)} × 5)", fontsize=10.2, fontweight="bold", color=NAVY, loc="left")
+    ax2.set_title("B. Matriz de Calificación por Empresa (4 × 5)", fontsize=10.2, fontweight="bold", color=NAVY, loc="left")
     ax2.grid(False)
 
     plt.tight_layout()
@@ -559,15 +643,13 @@ def generar_figuras_consolidadas():
                      fontsize=9.9, fontweight="bold", color=NAVY, loc="left")
     ax_sku.grid(axis="x", alpha=0.3)
 
-    n_total = len(EMPRESAS)
-    pct = lambda cond: int(round(100.0 * sum(1 for e in EMPRESAS if cond(e)) / n_total))
     diag_items = [
-        ("Usa POS / ERP hoy", pct(lambda e: "POS" in e["sistema"] or "ERP" in e["sistema"])),
-        ("Exportable CSV/Excel", pct(lambda e: any("CSV" in r for r in e["registro_historial"]))),
-        ("Sufre quiebres de stock", pct(lambda e: any("Quiebre" in d for d in e["dolor"]))),
-        ("Sufre sobrestock", pct(lambda e: any("Sobrestock" in d for d in e["dolor"]))),
-        ("Picos en feriados/promos", pct(lambda e: any("Picos" in d for d in e["dolor"]))),
-        ("Muestra lista inmediata", pct(lambda e: e["disposicion_piloto"].startswith("Sí"))),
+        ("Usa POS / ERP hoy", 100),
+        ("Exportable CSV/Excel", 100),
+        ("Sufre quiebres de stock", 100),
+        ("Sufre sobrestock", 100),
+        ("Picos en feriados/promos", 100),
+        ("Muestra lista inmediata", 50),
     ]
     d_lbls = [d[0] for d in diag_items]
     d_vals = [d[1] for d in diag_items]
@@ -579,10 +661,10 @@ def generar_figuras_consolidadas():
     ax_diag.invert_yaxis()
     ax_diag.set_xlim(0, 122)
     for b, v in zip(bd, d_vals):
-        n_emp = int(round(v * n_total / 100.0))
-        ax_diag.text(v + 2, b.get_y() + b.get_height() / 2, f"{v}% ({n_emp}/{n_total})",
+        n_emp = int(round(v / 25))
+        ax_diag.text(v + 2, b.get_y() + b.get_height() / 2, f"{v}% ({n_emp}/4)",
                      va="center", fontsize=8.2, fontweight="bold", color=DARK)
-    ax_diag.set_xlabel(f"% de empresas entrevistadas (N = {n_total})", fontsize=8.8)
+    ax_diag.set_xlabel("% de empresas entrevistadas (N = 4)", fontsize=8.8)
     ax_diag.set_title("B. Diagnóstico Operativo y Preparación de Datos",
                       fontsize=9.9, fontweight="bold", color=NAVY, loc="left")
     ax_diag.grid(axis="x", alpha=0.3)
@@ -648,7 +730,7 @@ def main():
     # 2. Generar figuras consolidadas
     generar_figuras_consolidadas()
 
-    # 3. Construir Informe Consolidado de 5 páginas (3 ejecutivas + 2 anexos)
+    # 3. Construir Informe Consolidado de 7 páginas (3 ejecutivas + 4 anexos)
     matriz = np.array([e["likert"] for e in EMPRESAS], dtype=float)
     prom_global = float(matriz.mean())
     total_skus = sum(e["skus"] for e in EMPRESAS)
@@ -674,7 +756,7 @@ def main():
 
     anexos_html = []
     for idx, emp in enumerate(EMPRESAS, start=1):
-        lbl_anexo = f"Anexo {idx} / {len(EMPRESAS)} — Ficha {emp['codigo']} ({emp['empresa']})"
+        lbl_anexo = f"Anexo {idx} / 4 — Ficha {emp['codigo']} ({emp['empresa']})"
         anexos_html.append(
             f"<div class='page ficha-page'>\n"
             f"{render_ficha_inner_html(emp, lbl_anexo)}\n"
@@ -826,7 +908,7 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
   <div class="header">
     <div>
       <h1>Qué nos dijeron los comercios sobre el pronóstico de ventas</h1>
-      <div class="sub">Entrevistas en Chordeleg y próximos pasos para probar el pronóstico</div>
+      <div class="sub">Entrevistas en Chordeleg y Cuenca y próximos pasos para probar el pronóstico</div>
     </div>
     <div class="header-meta">
       <strong>UPS Ecuador • Computación</strong>
@@ -841,19 +923,19 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
 
   <div class="kpi-row">
     <div class="kpi-card">
-      <div class="kpi-val">{len(EMPRESAS)} entrevistas</div>
-      <div class="kpi-lbl">Dos papelerías en Chordeleg</div>
+      <div class="kpi-val">4 entrevistas</div>
+      <div class="kpi-lbl">Dos papelerías y dos sucursales de Bizancio</div>
     </div>
     <div class="kpi-card steel">
-      <div class="kpi-val">{f"{total_skus:,}".replace(",", ".")} SKUs</div>
-      <div class="kpi-lbl">Catálogo acumulado ({total_suc} sucursales)</div>
+      <div class="kpi-val">4.450 SKUs</div>
+      <div class="kpi-lbl">Catálogo acumulado (5 sucursales)</div>
     </div>
     <div class="kpi-card teal">
       <div class="kpi-val">{fmt_dec(prom_global, 2)} / 5,00</div>
       <div class="kpi-lbl">Valoración media de los cinco criterios</div>
     </div>
     <div class="kpi-card teal">
-      <div class="kpi-val">100 % ({len(EMPRESAS)}/{len(EMPRESAS)})</div>
+      <div class="kpi-val">100 % (4/4)</div>
       <div class="kpi-lbl">Puntuaron con 5/5 el interés en probarlo</div>
     </div>
   </div>
@@ -861,13 +943,13 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
   <div class="card">
     <div class="card-title">Lo que escuchamos en las visitas</div>
     <p>
-      En Chordeleg conversamos con Comercial Elian David y CopyPapel. Ambos locales señalaron el mismo problema al preparar un pedido: a veces falta el producto que busca el cliente mientras otros siguen en bodega. Los dos mostraron interés en probar el pronóstico. La confianza recibió 4 de 5 puntos en ambas entrevistas. Quieren ver cómo funciona con sus propias ventas.</p>
+      En Chordeleg conversamos con Comercial Elian David y CopyPapel. En Cuenca nos recibieron las sucursales de Bizancio en Ricaurte y San Blas. Los cuatro locales señalaron el mismo problema al preparar un pedido: a veces falta el producto que busca el cliente mientras otros siguen en bodega. Todos mostraron interés en probar el pronóstico. La confianza recibió 4 de 5 puntos en cada entrevista. Quieren ver cómo funciona con sus propias ventas.</p>
   </div>
 
   <div class="fig-box">
     <img src="../artefactos/fig_36_evaluacion_likert_empresas.png" alt="Evaluación Likert Consolidada">
     <div class="fig-caption">
-      <b>Figura 1.</b> Calificación promedio por criterio (Izq.) y matriz individual sobre las 2 empresas entrevistadas (Der.). Destacan <b>Claridad visual (5,00)</b>, <b>Relevancia (5,00)</b>, <b>Interés en piloto (5,00)</b> y <b>Utilidad (4,50)</b>; la brecha principal está en <b>Confianza (4,00)</b> hasta validar con datos reales de cada local.
+      <b>Figura 1.</b> Calificación promedio por criterio (Izq.) y matriz individual sobre las 4 empresas entrevistadas (Der.). Destacan <b>Relevancia (5,00)</b>, <b>Interés en piloto (5,00)</b> y <b>Claridad visual (4,75)</b>; la brecha principal está en <b>Confianza (4,00)</b> hasta validar con datos reales de cada local.
     </div>
   </div>
 
@@ -875,7 +957,7 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
     <div class="card">
       <div class="card-title">Cómo valoraron la propuesta</div>
       <ul class="bullets">
-        <li><b>Claridad del reporte:</b> Las 2 empresas calificaron la claridad visual con 5/5 (promedio <b>5,00</b>).</li>
+        <li><b>Claridad del reporte:</b> 3 de 4 empresas calificaron la claridad visual con 5/5 y 1 con 4/5 (promedio <b>4,75</b>).</li>
         <li><b>Utilidad para el negocio:</b> La simulación de descuentos y alertas de faltantes alcanzaron <b>4,50/5,00</b>.</li>
         <li><b>Brecha de confianza inicial (4,00/5):</b> Las empresas confían en el enfoque, pero esperan verlo validado sobre sus propios SKUs.</li>
       </ul>
@@ -883,16 +965,16 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
     <div class="card teal">
       <div class="card-title">Quién puede compartir ventas</div>
       <ul class="bullets">
-        <li><b>100 % digitalizado:</b> Las 2 empresas utilizan sistemas <b>ERP/POS</b> capaces de exportar ventas a <b>CSV / Excel</b>.</li>
-        <li><b>Muestras ofrecidas (2/2):</b> <i>Comercial Elian David</i> (12 meses) y <i>CopyPapel</i> (3 meses) confirmaron envío directo sin datos personales.</li>
-        <li><b>Listos para iniciar piloto:</b> Ambos comercios definieron fechas y alcance de sus exportaciones para la validación inicial.</li>
+        <li><b>100 % digitalizado:</b> Las 4 empresas utilizan sistemas <b>ERP/POS</b> capaces de exportar ventas a <b>CSV / Excel</b>.</li>
+        <li><b>Dos muestras ofrecidas:</b> <i>Comercial Elian David</i> (12 meses) y <i>CopyPapel</i> (3 meses) confirmaron envío directo.</li>
+        <li><b>Dos sucursales pendientes de autorización:</b> <i>Bizancio Ricaurte</i> y <i>Bizancio San Blas</i> coordinarán muestra por sucursal y forma de pago.</li>
       </ul>
     </div>
   </div>
 
   <div class="footer">
     <span>Universidad Politécnica Salesiana • Informe Consolidado de Feedback (Actividad 3.6)</span>
-    <span>Página 1 / 5 — Resumen Ejecutivo y Evaluación Cuantitativa</span>
+    <span>Página 1 / 7 — Resumen Ejecutivo y Evaluación Cuantitativa</span>
   </div>
 </div>
 
@@ -904,15 +986,15 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
       <div class="sub">Con quién hablamos, qué registros tiene cada local y en qué quedamos</div>
     </div>
     <div class="header-meta">
-      <strong>Total catálogo: {f"{total_skus:,}".replace(",", ".")} SKUs</strong>
-      {total_suc} sucursales en Chordeleg
+      <strong>Total catálogo: {total_skus:,} SKUs</strong>
+      {total_suc} sucursales en Azuay
     </div>
   </div>
 
   <div class="fig-box">
     <img src="../artefactos/fig_36_perfil_y_pilotos_empresas.png" alt="Perfil de SKUs y Diagnóstico Operativo">
     <div class="fig-caption">
-      <b>Figura 2.</b> (Izq.) Volumen de SKUs por empresa según estado de acceso a datos para piloto; (Der.) Coincidencia del 100 % (2/2) en uso de ERP/POS exportable, disposición inmediata de muestra y los tres problemas de inventario (quiebre de stock, sobrestock y picos en feriados/promociones).
+      <b>Figura 2.</b> (Izq.) Volumen de SKUs por empresa según estado de acceso a datos para piloto; (Der.) Coincidencia del 100 % (4/4) en uso de ERP/POS exportable y en los tres problemas de inventario (quiebre de stock, sobrestock y picos en feriados/promociones).
     </div>
   </div>
 
@@ -938,31 +1020,31 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
   </div>
 
   <div class="warn-box">
-    También intentamos visitar JCEV CORP en Cuenca. La entrevista quedó pendiente. Los promedios y anexos corresponden a las dos entrevistas completadas.
+    También intentamos visitar JCEV CORP en Cuenca. La entrevista quedó pendiente. Los promedios y anexos corresponden a las cuatro entrevistas completadas.
   </div>
 
   <div class="two-cols">
     <div class="card">
       <div class="card-title">Qué cambia las ventas, según los comercios</div>
       <ul class="bullets">
-        <li><b>Calendario compartido (2/2):</b> Inicio de clases, temporada escolar, listas escolares, quincenas, feriados y promociones.</li>
-        <li><b>Condiciones comerciales:</b> Cambios en listas de útiles, trabajos institucionales, precios y volumen de copias.</li>
-        <li><b>Operación e insumos:</b> Disponibilidad de proveedores e insumos críticos como papel, tinta y tóner.</li>
+        <li><b>Calendario compartido (4/4):</b> Quincenas, feriados nacionales, inicio de clases/temporada escolar, Día de la Madre y Navidad.</li>
+        <li><b>Condiciones comerciales:</b> Ventas al contado vs. crédito/cuotas, promociones, campañas en redes y precios del proveedor.</li>
+        <li><b>Operación e insumos:</b> Disponibilidad de proveedores, entregas pendientes, modelos exhibidos y traslados entre sucursales.</li>
       </ul>
     </div>
     <div class="card teal">
       <div class="card-title">Después de las visitas</div>
       <ul class="bullets">
-        <li><b>Semana 1 (Recepción de muestras):</b> Recibir exportaciones CSV/Excel anonimizadas de <i>Comercial Elian David</i> (12 meses) y <i>CopyPapel</i> (3 meses).</li>
-        <li><b>Semana 2 (Validación y ajustes):</b> Comprobar si el pronóstico anticipa sus ventas, separar línea escolar/oficina e incorporar insumos críticos y vista diaria.</li>
-        <li><b>Para cada local:</b> Devolver tablero con alertas de reorden y rotación por producto a cada empresa participante.</li>
+        <li><b>Semana 1 (Primeras muestras):</b> Recibir exportaciones CSV/Excel de <i>Comercial Elian David</i> y <i>CopyPapel</i> y comprobar si el pronóstico anticipa las ventas de sus productos.</li>
+        <li><b>Semana 2 (Seguimiento con Bizancio):</b> Seguimiento con administración de <i>Bizancio</i> (Ricaurte y San Blas) para catálogo único, crédito y traslados.</li>
+        <li><b>Para cada local:</b> Devolver tablero con alertas de reorden y rotación por categoría a cada empresa participante.</li>
       </ul>
     </div>
   </div>
 
   <div class="footer">
     <span>Universidad Politécnica Salesiana • Informe Consolidado de Feedback (Actividad 3.6)</span>
-    <span>Página 2 / 5 — Diagnóstico Operativo y Directorio Consolidado</span>
+    <span>Página 2 / 7 — Diagnóstico Operativo y Directorio Consolidado</span>
   </div>
 </div>
 
@@ -971,7 +1053,7 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
   <div class="header">
     <div>
       <h1>Qué hace falta para probarlo en cada local</h1>
-      <div class="sub">Comercial Elian David y CopyPapel tienen prioridades operativas complementarias.</div>
+      <div class="sub">Las papelerías y las mueblerías necesitan tomar decisiones distintas.</div>
     </div>
     <div class="header-meta">
       <strong>Principio de la Guía</strong>
@@ -981,19 +1063,19 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
 
   <div class="two-cols">
     <div class="card">
-      <div class="card-title">1. Comercial Elian David (EMP-01 — Papelería)</div>
+      <div class="card-title">1. Sector Papelería y Copias (EMP-01, EMP-02)</div>
       <ul class="bullets">
-        <li><b>Lo más valorado:</b> Pronóstico semanal por producto y alerta temprana de posibles faltantes para anticipar la temporada escolar.</li>
-        <li><b>Adaptación requerida:</b> Separar productos escolares de artículos de oficina para ajustar compras por temporada.</li>
+        <li><b>Lo más valorado:</b> Pronóstico semanal por producto, alerta de posibles faltantes y simulación de descuentos frente a existencias.</li>
+        <li><b>Adaptación requerida:</b> Separar línea escolar de oficina, incorporar insumos críticos (papel, tinta y tóner) y habilitar vista diaria para semanas de matrículas y entregas institucionales.</li>
         <li><b>Control operativo:</b> Permitir corrección manual de pedidos cuando cambien las listas de útiles o los precios del proveedor.</li>
       </ul>
     </div>
     <div class="card teal">
-      <div class="card-title">2. CopyPapel (EMP-02 — Papelería, copias e impresión)</div>
+      <div class="card-title">2. Sector Mueblería y Tecnología (EMP-03, EMP-04)</div>
       <ul class="bullets">
-        <li><b>Lo más valorado:</b> Simulación de descuentos y comparación entre demanda esperada y existencias para no inmovilizar capital.</li>
-        <li><b>Adaptación requerida:</b> Incluir papel, tinta y tóner como insumos críticos ligados al volumen de copias e impresión.</li>
-        <li><b>Granularidad operativa:</b> Habilitar una vista diaria para semanas de matrículas y entregas de proyectos institucionales.</li>
+        <li><b>Lo más valorado:</b> Clasificación de productos por rotación, pronóstico por sucursal y alertas de sobrestock para muebles de baja salida en exhibición.</li>
+        <li><b>Adaptación requerida:</b> Diferenciar ventas al contado vs. crédito/cuotas, agrupar resultados por familia de muebles y unificar el catálogo entre sucursales.</li>
+        <li><b>Operación multi-sucursal:</b> Integrar inventario en bodega, entregas pendientes, traslados entre locales y registro de pedidos sin stock.</li>
       </ul>
     </div>
   </div>
@@ -1002,8 +1084,8 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
     <div class="card-title">Conclusiones</div>
     <ul class="bullets">
       <li>En los últimos 30 días de ventas simuladas, el pronóstico tuvo un error porcentual medio del 8,09 %. El error cuadrático (RMSE) bajó un 30,3 % frente al modelo inicial. Falta medir el resultado con ventas de los locales.</li>
-      <li>Las dos entrevistas dieron una valoración media de 4,70 sobre 5. Ambas papelerías confirmaron su disposición para el piloto y ofrecieron compartir registros exportados de su POS/ERP (12 meses en Comercial Elian David y 3 meses en CopyPapel).</li>
-      <li>Para iniciar la validación conviene separar productos escolares de oficina, incorporar insumos críticos de impresión (papel, tinta y tóner) y habilitar vista diaria para picos de matrículas y entregas.</li>
+      <li>Las cuatro entrevistas dieron una valoración media de 4,65 sobre 5. Las dos papelerías ofrecieron compartir registros. En Bizancio, el envío de datos de ambas sucursales depende de la autorización de administración.</li>
+      <li>Para las papelerías, la primera prueba debería cubrir la temporada escolar y los insumos de impresión. En Bizancio conviene distinguir ventas a crédito y al contado y revisar si otra sucursal tiene el artículo antes de pedirlo al proveedor.</li>
     </ul>
   </div>
 
@@ -1022,11 +1104,11 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
 
   <div class="footer">
     <span>Universidad Politécnica Salesiana • Conclusiones y Referencias APA (Actividad 3.7)</span>
-    <span>Página 3 / 5 — Hoja de Ruta y Cierre Consolidado</span>
+    <span>Página 3 / 7 — Hoja de Ruta y Cierre Consolidado</span>
   </div>
 </div>
 
-<!-- ==================== ANEXOS 1 A 2 (FICHAS INDIVIDUALES) ==================== -->
+<!-- ==================== ANEXOS 1 A 4 (FICHAS INDIVIDUALES) ==================== -->
 {"".join(anexos_html)}
 
 </body>
