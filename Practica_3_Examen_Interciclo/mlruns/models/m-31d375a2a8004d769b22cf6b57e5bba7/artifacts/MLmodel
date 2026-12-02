@@ -1,0 +1,23 @@
+artifact_path: file:///C:/C_PROJECTS/APRENDIZAJE%20AUTOMATICO/Practica_3_Examen_Interciclo/mlruns/models/m-31d375a2a8004d769b22cf6b57e5bba7/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.11.9
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.9.1
+    skops_trusted_types: null
+mlflow_version: 3.10.1
+model_id: m-31d375a2a8004d769b22cf6b57e5bba7
+model_size_bytes: 33854
+model_uuid: m-31d375a2a8004d769b22cf6b57e5bba7
+prompts: null
+run_id: 679a06c4d85f4247996342fe861d3e6f
+utc_time_created: '2026-12-02 02:27:27.954685'

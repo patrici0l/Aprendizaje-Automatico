@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Plantilla de Feedback de Empresas — Solución de Pronóstico Retail</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 210mm;
+    height: 297mm;
+    overflow: hidden;
+    font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+    background: #FFFFFF;
+    color: #1E293B;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    height: 297mm;
+    padding: 9mm 11mm 8mm 11mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  /* Header */
+  .header {
+    border-bottom: 2.5px solid #1B365D;
+    padding-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header h1 {
+    font-size: 12.2pt;
+    font-weight: 800;
+    color: #1B365D;
+    line-height: 1.15;
+  }
+  .header .sub {
+    font-size: 8.2pt;
+    color: #475569;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .meta-box {
+    text-align: right;
+    font-size: 7.5pt;
+    color: #475569;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .meta-box strong {
+    color: #1B365D;
+    font-size: 8pt;
+  }
+
+  /* Section block */
+  .section {
+    border: 1px solid #CBD5E1;
+    border-top: 2.2px solid #1B365D;
+    padding: 5.5px 8px;
+    background: #FFFFFF;
+  }
+  .section.steel {
+    border-top-color: #5A7D9A;
+  }
+  .sec-title {
+    font-size: 8.3pt;
+    font-weight: 800;
+    color: #1B365D;
+    text-transform: uppercase;
+    letter-spacing: 0.25px;
+    margin-bottom: 4.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section.steel .sec-title {
+    color: #334155;
+  }
+  .sec-hint {
+    font-size: 7.1pt;
+    font-weight: 500;
+    text-transform: none;
+    color: #64748B;
+  }
+
+  /* Form grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 12px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr 0.9fr;
+    gap: 5px 10px;
+  }
+  .field {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 7.9pt;
+    line-height: 1.3;
+  }
+  .field label {
+    font-weight: 700;
+    color: #1E293B;
+    white-space: nowrap;
+  }
+  .line-fill {
+    flex: 1;
+    border-bottom: 1px solid #94A3B8;
+    min-height: 13px;
+  }
+
+  /* Checkboxes */
+  .check-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 7.7pt;
+    color: #1E293B;
+    margin-top: 2px;
+  }
+  .chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .box {
+    display: inline-block;
+    width: 9.5px;
+    height: 9.5px;
+    border: 1.2px solid #1B365D;
+    background: #FFFFFF;
+    flex-shrink: 0;
+  }
+
+  /* Likert Table */
+  table.likert {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.7pt;
+  }
+  table.likert th {
+    background: #F1F5F9;
+    color: #1B365D;
+    font-weight: 700;
+    padding: 3.5px 5px;
+    border: 1px solid #CBD5E1;
+    text-align: center;
+  }
+  table.likert th.left {
+    text-align: left;
+  }
+  table.likert td {
+    padding: 4px 5px;
+    border: 1px solid #CBD5E1;
+    vertical-align: middle;
+  }
+  table.likert td.center {
+    text-align: center;
+    width: 22px;
+  }
+  table.likert td.note-col {
+    width: 155px;
+    color: #64748B;
+  }
+
+  /* Question rows */
+  .q-block {
+    margin-bottom: 5px;
+    font-size: 7.8pt;
+  }
+  .q-block:last-child {
+    margin-bottom: 0;
+  }
+  .q-label {
+    font-weight: 700;
+    color: #1E293B;
+    margin-bottom: 2px;
+  }
+  .write-area {
+    border-bottom: 1px solid #94A3B8;
+    height: 15px;
+    width: 100%;
+    margin-top: 2px;
+  }
+  .write-box {
+    border: 1px dashed #94A3B8;
+    background: #F8FAFC;
+    height: 29px;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  /* Footer */
+  .sig-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 0.9fr;
+    gap: 12px;
+    font-size: 7.7pt;
+    padding-top: 2px;
+  }
+  .sig-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+  .sig-line {
+    border-top: 1px solid #64748B;
+    padding-top: 2px;
+    color: #475569;
+    font-weight: 600;
+    text-align: center;
+    font-size: 7.3pt;
+  }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 6.9pt;
+    color: #64748B;
+    border-top: 1px solid #CBD5E1;
+    padding-top: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Encabezado -->
+  <div class="header">
+    <div>
+      <h1>FICHA DE RETROALIMENTACIÓN EMPRESARIAL (PITCH RETAIL)</h1>
+      <div class="sub">Evaluación de Reporte Ejecutivo de Pronóstico de Demanda y Levantamiento de Requerimientos</div>
+    </div>
+    <div class="meta-box">
+      <strong>Ficha N.°: EMP-______</strong>
+      Fecha: ____/____/2026 &nbsp;|&nbsp; Modalidad: [ ] Presencial &nbsp;[ ] Virtual
+    </div>
+  </div>
+
+  <!-- 1. Datos de la Empresa -->
+  <div class="section">
+    <div class="sec-title">
+      <span>1. Datos de la Empresa y Contacto</span>
+      <span class="sec-hint">Información confidencial de uso académico</span>
+    </div>
+    <div class="grid-2" style="margin-bottom: 4px;">
+      <div class="field"><label>Empresa / Local:</label><span class="line-fill"></span></div>
+      <div class="field"><label>Giro / Sector retail:</label><span class="line-fill"></span></div>
+      <div class="field"><label>Entrevistado/a:</label><span class="line-fill"></span></div>
+      <div class="field"><label>Cargo / Rol:</label><span class="line-fill"></span></div>
+      <div class="field"><label>Teléfono / WhatsApp:</label><span class="line-fill"></span></div>
+      <div class="field"><label>Correo electrónico:</label><span class="line-fill"></span></div>
+    </div>
+    <div class="grid-3">
+      <div class="field"><label>Ciudad:</label><span class="line-fill"></span></div>
+      <div class="field"><label>N.° sucursales:</label><span class="line-fill"></span></div>
+      <div class="field"><label>SKUs aprox.:</label><span class="line-fill"></span></div>
+    </div>
+  </div>
+
+  <!-- 2. Evaluación Likert -->
+  <div class="section steel">
+    <div class="sec-title">
+      <span>2. Evaluación del Reporte Ejecutivo y Propuesta de Solución</span>
+      <span class="sec-hint">Escala: 1 = Muy bajo · 3 = Neutral · 5 = Muy alto</span>
+    </div>
+    <table class="likert">
+      <thead>
+        <tr>
+          <th class="left">Criterio de Evaluación</th>
+          <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+          <th class="left">Observación breve</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>2.1 Claridad visual del reporte</b> (se entiende sin jerga técnica)</td>
+          <td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td>
+          <td class="note-col"></td>
+        </tr>
+        <tr>
+          <td><b>2.2 Relevancia del problema</b> (quiebres de stock y sobrestock)</td>
+          <td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td>
+          <td class="note-col"></td>
+        </tr>
+        <tr>
+          <td><b>2.3 Utilidad del pronóstico semanal</b> y simulación de descuentos</td>
+          <td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td>
+          <td class="note-col"></td>
+        </tr>
+        <tr>
+          <td><b>2.4 Confianza y comprensibilidad</b> de los resultados del modelo</td>
+          <td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td>
+          <td class="note-col"></td>
+        </tr>
+        <tr>
+          <td><b>2.5 Interés en piloto</b> con datos históricos reales de su negocio</td>
+          <td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td><td class="center"><span class="box"></span></td>
+          <td class="note-col"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 3. Diagnóstico Operativo y Datos -->
+  <div class="section">
+    <div class="sec-title">
+      <span>3. Diagnóstico Operativo y Disponibilidad de Datos</span>
+    </div>
+    <div class="q-block">
+      <div class="q-label">3.1 ¿Cómo planifican actualmente sus compras y reposición de inventario?</div>
+      <div class="check-row">
+        <span class="chk"><span class="box"></span> Intuición / experiencia</span>
+        <span class="chk"><span class="box"></span> Excel manual</span>
+        <span class="chk"><span class="box"></span> Reportes de POS / ERP</span>
+        <span class="chk"><span class="box"></span> Otro: ________________________</span>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">3.2 Principal dolor operativo en inventario:</div>
+      <div class="check-row">
+        <span class="chk"><span class="box"></span> Quiebre de stock (agotados)</span>
+        <span class="chk"><span class="box"></span> Sobrestock / capital detenido</span>
+        <span class="chk"><span class="box"></span> Caducidad / mermas</span>
+        <span class="chk"><span class="box"></span> Picos en feriados o promos</span>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">3.3 ¿Registran historial diario/semanal de ventas? Formato / sistema:</div>
+      <div class="check-row">
+        <span class="chk"><span class="box"></span> Sí, exportable (CSV / Excel)</span>
+        <span class="chk"><span class="box"></span> Sí, dentro de POS/ERP</span>
+        <span class="chk"><span class="box"></span> Parcial / solo facturas</span>
+        <span class="chk"><span class="box"></span> No registran</span>
+        <span class="chk">Sistema: _________________</span>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">3.4 Variables clave que afectan su demanda (quincena, clima, feriados, promociones, temporada, etc.):</div>
+      <div class="write-area"></div>
+    </div>
+  </div>
+
+  <!-- 4. Retroalimentación Cualitativa -->
+  <div class="section steel">
+    <div class="sec-title">
+      <span>4. Retroalimentación Cualitativa y Acuerdos del Pitch</span>
+    </div>
+    <div class="q-block">
+      <div class="q-label">4.1 ¿Qué fue lo más valorado de la solución y qué métricas o gráficos le parecieron más útiles?</div>
+      <div class="write-box"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">4.2 Dudas, objeciones o mejoras sugeridas para adaptar el modelo a su negocio real:</div>
+      <div class="write-box"></div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">4.3 Disposición a compartir muestra de datos anonimizados para piloto:</div>
+      <div class="check-row" style="margin-bottom: 3px;">
+        <span class="chk"><span class="box"></span> Sí, comparte muestra</span>
+        <span class="chk"><span class="box"></span> Tal vez (requiere aprobación)</span>
+        <span class="chk"><span class="box"></span> No por ahora, solo feedback</span>
+      </div>
+      <div class="field"><label>Próximo paso acordado:</label><span class="line-fill"></span></div>
+    </div>
+  </div>
+
+  <!-- 5. Validación -->
+  <div class="section">
+    <div class="sec-title">
+      <span>5. Registro y Validación de la Entrevista</span>
+    </div>
+    <div class="sig-row">
+      <div class="sig-cell">
+        <div class="field"><label>Estudiante(s):</label><span class="line-fill"></span></div>
+        <div class="sig-line">Nombre del entrevistador / Equipo UPS</div>
+      </div>
+      <div class="sig-cell">
+        <div style="height: 14px;"></div>
+        <div class="sig-line">Firma / Sello del contacto (opcional)</div>
+      </div>
+      <div class="sig-cell">
+        <div style="height: 14px;"></div>
+        <div class="sig-line">Sello / Evidencia adjunta (Foto/Tarjeta)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Universidad Politécnica Salesiana • Aprendizaje Automático — Examen Interciclo</span>
+    <span>Anexo Individual de Retroalimentación Empresarial (Actividad 3.6)</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,31 +1,39 @@
-import json
 import os
 import pickle
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
 import matplotlib.ticker as mticker
-from sklearn.model_selection import train_test_split
 
 # ==============================================================================
-# 1. CARGA DE DATOS REALES Y MODELO PRODUCTIVO
+# 1. CARGA DE DATOS REALES Y MODELO DE ESTIMACIÓN
 # ==============================================================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_SALES = os.path.join(BASE_DIR, "data", "sales_history.csv")
 DATA_INV = os.path.join(BASE_DIR, "data", "inventory.csv")
-INFO_MEJORES = os.path.join(BASE_DIR, "modelos", "mejor_experimento_info.json")
 MODELO_MEJOR_PKL = os.path.join(BASE_DIR, "modelos", "Rank_01_SVR_poly_C5.0.pkl")
 
 OUT_FIG1 = os.path.join(BASE_DIR, "artefactos_mlflow", "fig1_ejecutivo_ventas_categorias.png")
 OUT_FIG2 = os.path.join(BASE_DIR, "artefactos_mlflow", "fig2_ejecutivo_solucion_modelo.png")
 OUT_HTML = os.path.join(BASE_DIR, "Reporte_Ejecutivo_Prediccion_Demanda_Retail.html")
 
+
 def fmt_int(val):
+    """Formatea un entero con separador de miles '.'."""
     return f"{int(round(val)):,}".replace(",", ".")
 
+
 def fmt_dec(val, dec=1):
+    """Formatea un decimal con coma decimal y punto de miles."""
     s = f"{val:,.{dec}f}"
     return s.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def fmt_k(val, dec=1):
+    """Formatea valores en miles (ej. 85,7k) para etiquetas de serie semanal."""
+    return f"{fmt_dec(val / 1000.0, dec)}k"
+
 
 df_sales = (
     pd.read_csv(DATA_SALES)
@@ -35,7 +43,6 @@ df_sales = (
     .reset_index(drop=True)
 )
 df_inv = pd.read_csv(DATA_INV)
-info_mejores = json.load(open(INFO_MEJORES, encoding="utf-8"))
 
 df_sales["fecha"] = pd.to_datetime(df_sales["fecha_venta"])
 df_sales["dia_semana"] = df_sales["fecha"].dt.dayofweek
@@ -46,47 +53,60 @@ FEATURES = [
     "dia_semana", "es_fin_de_semana", "holiday_flag",
     "product_id", "categoria"
 ]
-X = df_sales[FEATURES].assign(product_id=df_sales["product_id"].astype(str))
-y = df_sales["cantidad_vendida"].values
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42, stratify=X["product_id"]
-)
+X_all = df_sales[FEATURES].assign(product_id=df_sales["product_id"].astype(str))
+with open(MODELO_MEJOR_PKL, "rb") as f:
+    modelo_mejor = pickle.load(f)
 
-modelo_mejor = pickle.load(open(MODELO_MEJOR_PKL, "rb"))
+df_sales["pred"] = modelo_mejor.predict(X_all)
 
-# --- Ventas por categoría y producto ---
+# ==============================================================================
+# 2. CÁLCULOS COMERCIALES DE 30 DÍAS (ABRIL) Y PARETO 80/20
+# ==============================================================================
+df_abr = df_sales[(df_sales["fecha"] >= "2024-04-01") & (df_sales["fecha"] <= "2024-04-30")].copy()
+
 cat_stats = (
-    df_sales.groupby("categoria")
+    df_abr.groupby("categoria")
     .agg(total_ventas=("cantidad_vendida", "sum"), prom_diario=("cantidad_vendida", "mean"))
     .reset_index()
     .sort_values("total_ventas", ascending=False)
 )
-total_unidades = int(cat_stats["total_ventas"].sum())
-cat_stats["pct"] = cat_stats["total_ventas"] / total_unidades * 100.0
+total_abr = int(cat_stats["total_ventas"].sum())
+cat_stats["pct"] = cat_stats["total_ventas"] / total_abr * 100.0
 cat_order = cat_stats["categoria"].tolist()
 cat_pct_map = dict(zip(cat_stats["categoria"], cat_stats["pct"]))
+top2_cat_pct = float(cat_stats["pct"].iloc[:2].sum())
 
 prod_stats = (
-    df_sales.groupby(["categoria", "product_id", "nombre"])
-    .agg(total_ventas=("cantidad_vendida", "sum"), prom_diario=("cantidad_vendida", "mean"))
+    df_abr.groupby(["categoria", "product_id", "nombre"])
+    .agg(total_ventas=("cantidad_vendida", "sum"))
     .reset_index()
 )
 prod_stats["cat_rank"] = prod_stats["categoria"].map({c: i for i, c in enumerate(cat_order)})
 prod_stats = prod_stats.sort_values(["cat_rank", "total_ventas"], ascending=[True, False]).reset_index(drop=True)
 
-# --- Evaluación en Test para los 6 productos principales ---
-df_ev = X_test.assign(
-    ID=X_test["product_id"].astype(int),
-    Real_u=y_test,
-    Pronostico=modelo_mejor.predict(X_test),
-)
-ev_prod = df_ev.groupby("ID")[["Real_u", "Pronostico"]].mean()
+# Pareto en 4 bloques claros (Top 3 + Resto de 7 productos)
+pareto_all = prod_stats.sort_values("total_ventas", ascending=False).reset_index(drop=True)
+top3_rows = pareto_all.iloc[:3]
+otros_vol = int(pareto_all.iloc[3:]["total_ventas"].sum())
 
-# --- Exactitud global y sensibilidad al descuento ---
-r2_best_pct = info_mejores["mejor_experimento_global"]["R2_Test"] * 100.0
-hol_global = df_sales.groupby("holiday_flag")["cantidad_vendida"].mean()
+pareto_4_labels = [
+    "Cable HDMI\n4K",
+    'Monitor LG\n24"',
+    "Cargador\n65W",
+    "Otros 7\nprod.",
+]
+pareto_4_vals = [int(v) for v in top3_rows["total_ventas"].tolist()] + [otros_vol]
+pareto_4_cum = np.cumsum(pareto_4_vals) / total_abr * 100.0
+top3_pct = float(pareto_4_cum[2])
+
+# Impulsores de demanda en los 30 días de Abril y sensibilidad al descuento
+hol_abr = df_abr.groupby("holiday_flag")["cantidad_vendida"].mean()
+hol_ratio = float(hol_abr[1] / hol_abr[0])
+hol_lift_pct = (hol_ratio - 1.0) * 100.0
+
 
 def pred_sample(pid, stock, discount=1.0, temp=18.0, dia_sem=5, feriado=0):
+    """Estima la demanda diaria para un escenario comercial puntual."""
     cat = df_inv.loc[df_inv["product_id"] == pid, "categoria"].values[0]
     x_new = pd.DataFrame([{
         "stock_en_momento": stock, "discount": discount, "temperatura": temp,
@@ -95,24 +115,68 @@ def pred_sample(pid, stock, discount=1.0, temp=18.0, dia_sem=5, feriado=0):
     }])
     return float(modelo_mejor.predict(x_new)[0])
 
-elasticidad_pct = (pred_sample(38, 100, 0.80) / pred_sample(38, 100, 1.00) - 1.0) * 100.0
 
-# --- Paleta corporativa sobria (exclusivamente Azul Marino, Azul Acero y Gris Pizarra) ---
+base_p38 = pred_sample(38, 100, 1.00)
+promo_p38 = pred_sample(38, 100, 0.80)
+elasticidad_pct = (promo_p38 / base_p38 - 1.0) * 100.0
+
+# ==============================================================================
+# 3. SERIES SEMANALES: ABRIL (S1-S4) Y PROYECCIÓN MAYO (S5-S8)
+# ==============================================================================
+df_8w = df_sales[(df_sales["fecha"] >= "2024-04-01") & (df_sales["fecha"] <= "2024-05-26")].copy()
+df_8w["sem"] = ((df_8w["fecha"] - pd.Timestamp("2024-04-01")).dt.days // 7) + 1
+
+# Total 10 productos
+w_tot = (
+    df_8w.groupby("sem")
+    .agg(real=("cantidad_vendida", "sum"), pred=("pred", "sum"))
+    .reset_index()
+)
+w_tot["err_pct"] = np.abs(w_tot["pred"] - w_tot["real"]) / w_tot["real"] * 100.0
+tot_hist = w_tot[w_tot["sem"] <= 4].copy()
+tot_proj = w_tot[w_tot["sem"] >= 5].copy()
+mape_abr_tot = float(tot_hist["err_pct"].mean())
+prec_abr_tot = 100.0 - mape_abr_tot
+err_s4_tot = float(tot_hist.iloc[-1]["err_pct"])
+proj_total_may = float(tot_proj["pred"].sum())
+
+# Producto Líder: Cable HDMI 4K (ID 4)
+w_p4 = (
+    df_8w[df_8w["product_id"] == 4]
+    .groupby("sem")
+    .agg(real=("cantidad_vendida", "sum"), pred=("pred", "sum"))
+    .reset_index()
+)
+w_p4["err_pct"] = np.abs(w_p4["pred"] - w_p4["real"]) / w_p4["real"] * 100.0
+p4_hist = w_p4[w_p4["sem"] <= 4].copy()
+p4_proj = w_p4[w_p4["sem"] >= 5].copy()
+mape_abr_p4 = float(p4_hist["err_pct"].mean())
+prec_abr_p4 = 100.0 - mape_abr_p4
+proj_p4_may = float(p4_proj["pred"].sum())
+pct_p4_abr = float(df_abr.loc[df_abr["product_id"] == 4, "cantidad_vendida"].sum() / total_abr * 100.0)
+
+# ==============================================================================
+# 4. PALETA CORPORATIVA SOBRIA (TEXTOS Y TÍTULOS EN NEGRO)
+# ==============================================================================
+BLACK = "#000000"
+DARK_SUB = "#222222"
 NAVY = "#1B365D"
-STEEL = "#5A7D9A"
+STEEL = "#3B82B6"
+STEEL_MUTED = "#5A7D9A"
 SLATE = "#7A8B9C"
-DARK_TEXT = "#1E293B"
-MUTED_TEXT = "#475569"
-GRID_GRAY = "#E2E8F0"
+GRAY_BAR = "#B8C2CC"
+TEAL = "#0F766E"
+GRID_GRAY = "#CBD5E1"
 
 CAT_BAR_COLORS = {
     "Accesorios": NAVY,
     "Computación": NAVY,
-    "Telefonía": STEEL,
-    "Audio": STEEL,
+    "Telefonía": STEEL_MUTED,
+    "Audio": STEEL_MUTED,
     "Videojuegos": SLATE,
     "Tablets": SLATE,
 }
+
 
 def clean_prod_name(name):
     return (
@@ -130,16 +194,28 @@ def clean_prod_name(name):
         .replace("Rápido ", "")
     )
 
+
 plt.rcParams["font.sans-serif"] = ["Segoe UI", "Calibri", "Arial", "DejaVu Sans"]
-plt.rcParams["axes.edgecolor"] = "#CBD5E1"
+plt.rcParams["axes.edgecolor"] = "#999999"
 plt.rcParams["axes.linewidth"] = 0.8
+plt.rcParams["text.color"] = BLACK
+plt.rcParams["axes.labelcolor"] = BLACK
+plt.rcParams["xtick.color"] = BLACK
+plt.rcParams["ytick.color"] = BLACK
 
 # ==============================================================================
-# 2. FIGURA 1: VENTAS HISTÓRICAS — TOP PRODUCTOS AGRUPADOS POR CATEGORÍA
+# 5. FIGURA 1: VENTAS POR CATEGORÍA, PARETO 80/20 E IMPULSORES (30 DÍAS)
 # ==============================================================================
-fig1, ax1 = plt.subplots(figsize=(12.6, 4.05), dpi=300, facecolor="white")
-plt.subplots_adjust(left=0.285, right=0.96, top=0.84, bottom=0.14)
+fig1 = plt.figure(figsize=(12.6, 6.45), dpi=300, facecolor="white")
+gs_main = gridspec.GridSpec(
+    1, 2, figure=fig1,
+    width_ratios=[1.30, 1.0],
+    left=0.232, right=0.955, top=0.835, bottom=0.095,
+    wspace=0.22
+)
 
+# --- Columna Izquierda: Barras horizontales por categoría y producto ---
+ax1 = fig1.add_subplot(gs_main[0])
 y_positions = []
 y_labels = []
 cat_bounds = {}
@@ -153,23 +229,26 @@ for cat in cat_order:
         curr_y += 1.0
     end_y = curr_y - 1.0
     cat_bounds[cat] = (start_y, end_y)
-    curr_y += 0.55
+    curr_y += 0.52
 
 for idx_c, cat in enumerate(cat_order):
     y0, y1 = cat_bounds[cat]
     if idx_c % 2 == 0:
         ax1.axhspan(y0 - 0.44, y1 + 0.44, color="#F8FAFC", zorder=0)
     if idx_c < len(cat_order) - 1:
-        ax1.axhline(y1 + 0.72, color="#E2E8F0", lw=0.8, zorder=1)
+        ax1.axhline(y1 + 0.70, color="#E2E8F0", lw=0.8, zorder=1)
     ymid = (y0 + y1) / 2.0
     c_col = CAT_BAR_COLORS[cat]
-    ax1.plot([-0.245, -0.245], [y0 - 0.34, y1 + 0.34], transform=ax1.get_yaxis_transform(),
-             color=c_col, lw=3.2, solid_capstyle="butt", clip_on=False)
+    ax1.plot(
+        [-0.290, -0.290], [y0 - 0.34, y1 + 0.34],
+        transform=ax1.get_yaxis_transform(),
+        color=c_col, lw=3.0, solid_capstyle="butt", clip_on=False
+    )
     ax1.text(
-        -0.260, ymid,
+        -0.308, ymid,
         f"{cat.upper()} ({fmt_dec(cat_pct_map[cat], 1)} %)",
         transform=ax1.get_yaxis_transform(),
-        va="center", ha="right", fontsize=7.8, fontweight="bold", color=c_col, clip_on=False
+        va="center", ha="right", fontsize=7.4, fontweight="bold", color=BLACK, clip_on=False
     )
 
 ax1.barh(
@@ -180,76 +259,314 @@ ax1.barh(
     zorder=3,
 )
 
-ax1.set_xlim(0, 445_000)
+ax1.set_xlim(0, 245_000)
 ax1.set_yticks(y_positions)
-ax1.set_yticklabels([lbl[0] for lbl in y_labels], fontsize=8.8, color=DARK_TEXT, fontweight="semibold")
-ax1.tick_params(axis="y", length=0, pad=8)
+ax1.set_yticklabels([lbl[0] for lbl in y_labels], fontsize=8.2, color=BLACK, fontweight="semibold")
+ax1.tick_params(axis="y", length=0, pad=6)
 ax1.invert_yaxis()
-ax1.set_xticks([0, 100_000, 200_000, 300_000, 400_000])
-ax1.xaxis.set_major_formatter(mticker.FuncFormatter(lambda x, pos: "0" if x == 0 else f"{int(x/1000)}.000 u" if x == 0 else f"{fmt_int(x)} u"))
-ax1.tick_params(axis="x", labelsize=8.0, colors=MUTED_TEXT)
-ax1.grid(axis="x", linestyle=":", alpha=0.8, color="#CBD5E1", zorder=1)
+ax1.set_xticks([0, 50_000, 100_000, 150_000, 200_000])
+ax1.xaxis.set_major_formatter(mticker.FuncFormatter(lambda x, pos: "0" if x == 0 else f"{int(x/1000)}k"))
+ax1.tick_params(axis="x", labelsize=7.9, colors=BLACK)
+ax1.grid(axis="x", linestyle=":", alpha=0.8, color=GRID_GRAY, zorder=1)
 ax1.spines["top"].set_visible(False)
 ax1.spines["right"].set_visible(False)
-ax1.set_xlabel("Unidades vendidas en 60 días", fontsize=8.4, color=MUTED_TEXT, labelpad=5)
+ax1.set_xlabel("Unidades vendidas en 30 días (Abril)", fontsize=8.2, fontweight="semibold", color=BLACK, labelpad=4)
 
 for y_p, lbl in zip(y_positions, y_labels):
     _, _, tot = lbl
     ax1.text(
-        tot + 5_500, y_p,
-        f"{fmt_int(tot)} u",
-        va="center", ha="left", fontsize=8.3, fontweight="bold", color=DARK_TEXT, zorder=4
+        tot + 3_000, y_p, f"{fmt_int(tot)} u",
+        va="center", ha="left", fontsize=7.9, fontweight="bold", color=BLACK, zorder=4
     )
 
 ax1.set_title(
-    "FIGURA 1. VENTAS HISTÓRICAS: TOP PRODUCTOS AGRUPADOS POR CATEGORÍA (60 DÍAS)",
-    fontsize=10.2, fontweight="bold", color=NAVY, loc="left", x=-0.39, pad=12
+    f"Volumen por Categoría y Producto  |  Total: {fmt_int(total_abr)} u  •  Top 2 Cat.: {fmt_dec(top2_cat_pct, 1)} %",
+    fontsize=8.9, fontweight="bold", color=BLACK, loc="left", pad=8
+)
+
+# --- Columna Derecha: Arriba Pareto (4 grupos) + Abajo 2 Impulsores ---
+gs_right = gs_main[1].subgridspec(2, 1, height_ratios=[1.28, 1.0], hspace=0.48)
+
+# Subpanel Derecho Superior: Pareto 80/20 simplificado (4 columnas)
+ax_par = fig1.add_subplot(gs_right[0])
+px = np.arange(len(pareto_4_labels))
+p_colors = [NAVY, NAVY, NAVY, GRAY_BAR]
+
+ax_par.axvspan(-0.46, 2.46, color="#F4F6F9", zorder=0)
+ax_par.axvline(2.46, color="#555555", linestyle=":", lw=1.1, zorder=2)
+
+bars_p = ax_par.bar(px, pareto_4_vals, width=0.52, color=p_colors, zorder=3)
+ax_par.set_ylim(0, 238_000)
+ax_par.set_xticks(px)
+ax_par.set_xticklabels(pareto_4_labels, fontsize=7.7, fontweight="semibold", color=BLACK)
+ax_par.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, pos: "0" if v == 0 else f"{int(v/1000)}k"))
+ax_par.tick_params(axis="y", labelsize=7.5, colors=BLACK)
+ax_par.grid(axis="y", linestyle=":", alpha=0.8, color=GRID_GRAY, zorder=1)
+ax_par.spines["top"].set_visible(False)
+ax_par.set_ylabel("Unidades", fontsize=7.8, fontweight="semibold", color=BLACK)
+
+for i, (b, val) in enumerate(zip(bars_p, pareto_4_vals)):
+    ax_par.text(
+        b.get_x() + b.get_width() / 2.0, val + 4_000,
+        f"{fmt_k(val)}", ha="center", va="bottom",
+        fontsize=7.6, fontweight="bold", color=BLACK, zorder=5
+    )
+
+ax_par_r = ax_par.twinx()
+ax_par_r.set_ylim(0, 112)
+ax_par_r.spines["top"].set_visible(False)
+ax_par_r.spines["left"].set_visible(False)
+ax_par_r.spines["right"].set_color("#999999")
+ax_par_r.set_yticks([0, 25, 50, 80, 100])
+ax_par_r.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, pos: f"{int(v)} %"))
+ax_par_r.tick_params(axis="y", labelsize=7.4, colors=BLACK)
+
+ax_par_r.axhline(80, color="#444444", linestyle="--", lw=1.0, zorder=2)
+ax_par_r.text(3.42, 82.5, "80 %", ha="right", va="bottom", fontsize=7.2, fontweight="bold", color=BLACK)
+
+ax_par_r.plot(
+    px, pareto_4_cum, color=STEEL, lw=2.2,
+    marker="o", ms=5.5, markerfacecolor=STEEL, markeredgecolor="white", markeredgewidth=0.9,
+    zorder=6
+)
+
+par_offsets = [(0, -13), (0, -13), (0, 9), (0, 8)]
+for xi, cv, (dx, dy) in zip(px, pareto_4_cum, par_offsets):
+    va = "bottom" if dy > 0 else "top"
+    bbox_kw = dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.94) if xi == 0 else None
+    ax_par_r.annotate(
+        f"{fmt_dec(cv, 1)} %", (xi, cv), xytext=(dx, dy), textcoords="offset points",
+        ha="center", va=va, fontsize=7.4, fontweight="bold", color=BLACK, bbox=bbox_kw, zorder=7
+    )
+
+ax_par.set_title(
+    f"Principio de Pareto (80/20): Top 3 = {fmt_dec(top3_pct, 1)} % del volumen",
+    fontsize=8.8, fontweight="bold", color=BLACK, loc="left", pad=8
+)
+
+# Subpanel Derecho Inferior: 2 Impulsores lado a lado
+gs_imp = gs_right[1].subgridspec(1, 2, wspace=0.34)
+
+# Impulsor 1: Efecto Feriados (30 días de Abril)
+ax1_hol = fig1.add_subplot(gs_imp[0])
+hol_vals = [float(hol_abr[0]), float(hol_abr[1])]
+bars_h = ax1_hol.bar([0, 1], hol_vals, width=0.52, color=[SLATE, NAVY], zorder=3)
+ax1_hol.set_ylim(0, 2750)
+ax1_hol.set_xticks([0, 1])
+ax1_hol.set_xticklabels(["Regular", "Feriado"], fontsize=7.9, fontweight="semibold", color=BLACK)
+ax1_hol.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, pos: fmt_int(v)))
+ax1_hol.tick_params(axis="y", labelsize=7.3, colors=BLACK)
+ax1_hol.grid(axis="y", linestyle=":", alpha=0.8, color=GRID_GRAY, zorder=1)
+ax1_hol.spines["top"].set_visible(False)
+ax1_hol.spines["right"].set_visible(False)
+ax1_hol.set_ylabel("u/día prom.", fontsize=7.6, fontweight="semibold", color=BLACK)
+for b, val in zip(bars_h, hol_vals):
+    ax1_hol.text(
+        b.get_x() + b.get_width() / 2.0, val + 60,
+        f"{fmt_int(val)}", ha="center", va="bottom",
+        fontsize=7.8, fontweight="bold", color=BLACK
+    )
+ax1_hol.annotate(
+    f"+{fmt_dec(hol_lift_pct, 0)} % ({fmt_dec(hol_ratio, 1)}x)",
+    xy=(1, hol_vals[1] * 0.68), xytext=(-0.38, 2240),
+    fontsize=7.5, fontweight="bold", color=BLACK,
+    bbox=dict(boxstyle="square,pad=0.22", facecolor="#FFFFFF", edgecolor="#777777", lw=0.8),
+    arrowprops=dict(arrowstyle="->", color=BLACK, lw=1.0, connectionstyle="arc3,rad=-0.15")
+)
+ax1_hol.set_title("Efecto Feriados (30 d)", fontsize=8.5, fontweight="bold", color=BLACK, loc="left", pad=7)
+
+# Impulsor 2: Efecto Descuento 20 %
+ax1_dsc = fig1.add_subplot(gs_imp[1])
+dsc_vals = [base_p38, promo_p38]
+bars_d = ax1_dsc.bar([0, 1], dsc_vals, width=0.52, color=[STEEL_MUTED, TEAL], zorder=3)
+ax1_dsc.set_ylim(0, 365)
+ax1_dsc.set_xticks([0, 1])
+ax1_dsc.set_xticklabels(["Precio base", "20 % dto."], fontsize=7.9, fontweight="semibold", color=BLACK)
+ax1_dsc.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, pos: fmt_int(v)))
+ax1_dsc.tick_params(axis="y", labelsize=7.3, colors=BLACK)
+ax1_dsc.grid(axis="y", linestyle=":", alpha=0.8, color=GRID_GRAY, zorder=1)
+ax1_dsc.spines["top"].set_visible(False)
+ax1_dsc.spines["right"].set_visible(False)
+ax1_dsc.set_ylabel("u/día est.", fontsize=7.6, fontweight="semibold", color=BLACK)
+for b, val in zip(bars_d, dsc_vals):
+    ax1_dsc.text(
+        b.get_x() + b.get_width() / 2.0, val + 7,
+        f"{fmt_dec(val, 1)}", ha="center", va="bottom",
+        fontsize=7.8, fontweight="bold", color=BLACK
+    )
+ax1_dsc.annotate(
+    f"+{fmt_dec(elasticidad_pct, 0)} % dem.",
+    xy=(1, promo_p38 * 0.68), xytext=(-0.38, 295),
+    fontsize=7.5, fontweight="bold", color=BLACK,
+    bbox=dict(boxstyle="square,pad=0.22", facecolor="#FFFFFF", edgecolor="#777777", lw=0.8),
+    arrowprops=dict(arrowstyle="->", color=BLACK, lw=1.0, connectionstyle="arc3,rad=-0.15")
+)
+ax1_dsc.set_title("Efecto Descuento 20 %", fontsize=8.5, fontweight="bold", color=BLACK, loc="left", pad=7)
+
+fig1.text(
+    0.022, 0.948,
+    "FIGURA 1. PANORAMA COMERCIAL (30 DÍAS): VENTAS POR CATEGORÍA, PARETO 80/20 E IMPULSORES",
+    fontsize=10.3, fontweight="bold", color=BLACK
+)
+fig1.text(
+    0.022, 0.912,
+    f"Mes analizado: Abril ({fmt_int(total_abr)} unidades)  •  Top 2 categorías: {fmt_dec(top2_cat_pct, 1)} %  •  Top 3 productos (30 % catálogo): {fmt_dec(top3_pct, 1)} % del volumen",
+    fontsize=8.1, color=DARK_SUB
 )
 fig1.savefig(OUT_FIG1, dpi=300, facecolor="white")
 plt.close(fig1)
 
 # ==============================================================================
-# 3. FIGURA 2: SOLUCIÓN DEL MODELO (VENTA REAL VS. PRONÓSTICO — TOP 6 PRODUCTOS)
+# 6. FIGURA 2: VALIDACIÓN SEMANA A SEMANA (ABRIL) Y PROYECCIÓN (MAYO)
 # ==============================================================================
-top6_meta = [
-    (4,   "Cable HDMI 4K\n(Accesorios)"),
-    (19,  "Cargador USB-C 65W\n(Accesorios)"),
-    (70,  'Monitor LG 24"\n(Computación)'),
-    (18,  "Chip SIM 4G/5G\n(Telefonía)"),
-    (117, "iPhone Pro Max\n(Telefonía)"),
-    (21,  "Audífonos AKG\n(Audio)"),
+week_labels = [
+    "S1\n01–07 Abr",
+    "S2\n08–14 Abr",
+    "S3\n15–21 Abr",
+    "S4\n22–28 Abr",
+    "S5\n29 Abr–05 May",
+    "S6\n06–12 May",
+    "S7\n13–19 May",
+    "S8\n20–26 May",
 ]
 
-real_vals = [float(ev_prod.loc[pid, "Real_u"]) for pid, _ in top6_meta]
-pred_vals = [float(ev_prod.loc[pid, "Pronostico"]) for pid, _ in top6_meta]
-x_labels = [lbl for _, lbl in top6_meta]
+x_hist = np.arange(4)
+x_proj_line = np.arange(3, 8)
+x_proj_pts = np.arange(4, 8)
 
-fig2, ax2 = plt.subplots(figsize=(12.6, 3.75), dpi=300, facecolor="white")
-plt.subplots_adjust(left=0.08, right=0.98, top=0.83, bottom=0.19)
+fig2 = plt.figure(figsize=(12.6, 7.80), dpi=300, facecolor="white")
+gs2 = gridspec.GridSpec(
+    2, 1, figure=fig2,
+    height_ratios=[1.42, 1.0],
+    left=0.068, right=0.982, top=0.810, bottom=0.092,
+    hspace=0.25
+)
 
-x = np.arange(len(top6_meta))
-w = 0.34
-ax2.bar(x - w/2, real_vals, width=w, color=NAVY, label="Venta Real Promedio (u/día)", zorder=3)
-ax2.bar(x + w/2, pred_vals, width=w, color=STEEL, label="Pronóstico de la Solución Tecnológica (Exactitud 92,1 %)", zorder=3)
+ax2_top = fig2.add_subplot(gs2[0])
+ax2_bot = fig2.add_subplot(gs2[1], sharex=ax2_top)
 
-ax2.set_ylim(0, 6400)
-ax2.set_xticks(x)
-ax2.set_xticklabels(x_labels, fontsize=8.5, fontweight="semibold", color=DARK_TEXT)
-ax2.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, pos: fmt_int(v)))
-ax2.tick_params(axis="y", labelsize=8.0, colors=MUTED_TEXT)
-ax2.grid(axis="y", linestyle=":", alpha=0.8, color="#CBD5E1", zorder=1)
-ax2.spines["top"].set_visible(False)
-ax2.spines["right"].set_visible(False)
-ax2.set_ylabel("Unidades diarias promedio", fontsize=8.4, color=MUTED_TEXT)
+for ax in (ax2_top, ax2_bot):
+    ax.axvspan(-0.42, 3.5, color="#F8FAFC", zorder=0)
+    ax.axvspan(3.5, 7.42, color="#EFF6FF", zorder=0)
+    ax.axvline(3.5, color=TEAL, linestyle="--", linewidth=1.3, zorder=2)
+    ax.set_xlim(-0.42, 7.42)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(axis="y", linestyle=":", alpha=0.8, color=GRID_GRAY, zorder=1)
 
-for i, (rv, pv) in enumerate(zip(real_vals, pred_vals)):
-    ax2.text(i - w/2 - 0.03, rv + 95, fmt_int(rv), ha="center", va="bottom", fontsize=7.9, fontweight="bold", color=NAVY)
-    ax2.text(i + w/2 + 0.03, pv + 95, fmt_int(pv), ha="center", va="bottom", fontsize=7.9, fontweight="bold", color=STEEL)
+# --- Panel Superior: Demanda Total Semanal (10 Productos) ---
+real_tot = tot_hist["real"].values
+pred_tot = tot_hist["pred"].values
+proj_tot_vals = tot_proj["pred"].values
+proj_tot_line = np.concatenate([[pred_tot[-1]], proj_tot_vals])
+band_tot = proj_tot_line * (mape_abr_tot / 100.0)
 
-ax2.legend(loc="upper right", fontsize=8.5, frameon=True, facecolor="white", edgecolor="#CBD5E1")
-ax2.set_title(
-    "FIGURA 2. SOLUCIÓN DEL MODELO: VENTA REAL VS. PRONÓSTICO EN PRODUCTOS PRINCIPALES",
-    fontsize=10.2, fontweight="bold", color=NAVY, loc="left", pad=12
+ax2_top.plot(x_hist, real_tot, color=NAVY, lw=2.5, marker="o", ms=6.0, label="Venta Real (Histórico)", zorder=4)
+ax2_top.plot(x_hist, pred_tot, color=STEEL, lw=2.1, linestyle="--", marker="s", ms=5.2, label="Estimación del Modelo (Ajuste)", zorder=5)
+ax2_top.fill_between(
+    x_proj_line, proj_tot_line - band_tot, proj_tot_line + band_tot,
+    color=TEAL, alpha=0.13, label=f"Margen esperado (±{fmt_dec(mape_abr_tot, 1)} %)", zorder=2
+)
+ax2_top.plot(x_proj_line, proj_tot_line, color=TEAL, lw=2.5, linestyle="-.", marker="D", ms=5.8, label="Proyección Siguiente Período", zorder=5)
+
+ax2_top.set_ylim(50_000, 152_000)
+ax2_top.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, pos: f"{int(v/1000)}k"))
+ax2_top.tick_params(axis="y", labelsize=8.0, colors=BLACK)
+ax2_top.tick_params(axis="x", labelbottom=False, length=0)
+ax2_top.set_ylabel("Unidades semanales", fontsize=8.3, fontweight="semibold", color=BLACK)
+
+ax2_top.text(
+    1.5, 143_000,
+    f"ABRIL — Período Analizado (Error prom.: {fmt_dec(mape_abr_tot, 1)} % | Precisión: {fmt_dec(prec_abr_tot, 1)} %)",
+    ha="center", va="center", fontsize=8.0, fontweight="bold", color=BLACK,
+    bbox=dict(boxstyle="square,pad=0.26", facecolor="#FFFFFF", edgecolor="#999999", lw=0.8)
+)
+ax2_top.text(
+    5.5, 143_000,
+    f"MAYO — Proyección Siguiente Período ({fmt_int(proj_total_may)} u)",
+    ha="center", va="center", fontsize=8.0, fontweight="bold", color=BLACK,
+    bbox=dict(boxstyle="square,pad=0.26", facecolor="#FFFFFF", edgecolor="#999999", lw=0.8)
+)
+ax2_top.text(
+    3.54, 56_000, "Cierre Abril (30 días)",
+    ha="left", va="center", fontsize=7.6, fontweight="bold", color=BLACK,
+    bbox=dict(boxstyle="square,pad=0.18", facecolor="#EFF6FF", edgecolor="none", alpha=0.9)
+)
+
+top_offsets_hist = [10, 10, 10, -14]
+for xi, rv, dy in zip(x_hist, real_tot, top_offsets_hist):
+    va = "bottom" if dy > 0 else "top"
+    ax2_top.annotate(
+        fmt_k(rv), (xi, rv), xytext=(0, dy), textcoords="offset points",
+        ha="center", va=va, fontsize=7.9, fontweight="bold", color=BLACK
+    )
+
+top_offsets_proj = [10, -15, 10, -14]
+for xi, pv, dy in zip(x_proj_pts, proj_tot_vals, top_offsets_proj):
+    va = "bottom" if dy > 0 else "top"
+    ax2_top.annotate(
+        fmt_k(pv), (xi, pv), xytext=(0, dy), textcoords="offset points",
+        ha="center", va=va, fontsize=7.9, fontweight="bold", color=BLACK
+    )
+
+ax2_top.legend(
+    loc="upper left", bbox_to_anchor=(0.0, 1.098), ncol=4,
+    fontsize=7.9, frameon=False, handlelength=2.3, columnspacing=1.5, labelcolor=BLACK
+)
+ax2_top.set_title(
+    f"Demanda Total del Catálogo (10 Productos)  •  Ajuste Semanal en Abril (Cierre S4: {fmt_dec(err_s4_tot, 1)} % error) y Proyección de Mayo",
+    fontsize=8.9, fontweight="bold", color=BLACK, loc="left", pad=27
+)
+
+# --- Panel Inferior: Producto Líder (Cable HDMI 4K) ---
+real_p4 = p4_hist["real"].values
+pred_p4 = p4_hist["pred"].values
+proj_p4_vals = p4_proj["pred"].values
+proj_p4_line = np.concatenate([[pred_p4[-1]], proj_p4_vals])
+band_p4 = proj_p4_line * (mape_abr_p4 / 100.0)
+
+ax2_bot.plot(x_hist, real_p4, color=NAVY, lw=2.3, marker="o", ms=5.5, zorder=4)
+ax2_bot.plot(x_hist, pred_p4, color=STEEL, lw=2.0, linestyle="--", marker="s", ms=4.8, zorder=5)
+ax2_bot.fill_between(x_proj_line, proj_p4_line - band_p4, proj_p4_line + band_p4, color=TEAL, alpha=0.13, zorder=2)
+ax2_bot.plot(x_proj_line, proj_p4_line, color=TEAL, lw=2.3, linestyle="-.", marker="D", ms=5.3, zorder=5)
+
+ax2_bot.set_ylim(10_000, 86_000)
+ax2_bot.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, pos: f"{int(v/1000)}k"))
+ax2_bot.tick_params(axis="y", labelsize=8.0, colors=BLACK)
+ax2_bot.set_xticks(np.arange(8))
+ax2_bot.set_xticklabels(week_labels, fontsize=7.9, fontweight="semibold", color=BLACK)
+ax2_bot.set_ylabel("Unidades semanales", fontsize=8.3, fontweight="semibold", color=BLACK)
+
+bot_offsets_hist = [10, 14, 10, -14]
+for xi, rv, dy in zip(x_hist, real_p4, bot_offsets_hist):
+    va = "bottom" if dy > 0 else "top"
+    ax2_bot.annotate(
+        fmt_k(rv), (xi, rv), xytext=(0, dy), textcoords="offset points",
+        ha="center", va=va, fontsize=7.7, fontweight="bold", color=BLACK
+    )
+
+bot_offsets_proj = [10, -14, 10, -14]
+for xi, pv, dy in zip(x_proj_pts, proj_p4_vals, bot_offsets_proj):
+    va = "bottom" if dy > 0 else "top"
+    ax2_bot.annotate(
+        fmt_k(pv), (xi, pv), xytext=(0, dy), textcoords="offset points",
+        ha="center", va=va, fontsize=7.7, fontweight="bold", color=BLACK
+    )
+
+ax2_bot.set_title(
+    f"Producto Líder: Cable HDMI 4K ({fmt_dec(pct_p4_abr, 1)} % de Abril)  •  Precisión semanal: {fmt_dec(prec_abr_p4, 1)} %  |  Proyección Mayo: {fmt_int(proj_p4_may)} u",
+    fontsize=8.9, fontweight="bold", color=BLACK, loc="left", pad=8
+)
+
+fig2.text(
+    0.022, 0.953,
+    "FIGURA 2. VALIDACIÓN SEMANA A SEMANA (REAL VS. ESTIMADO) Y PROYECCIÓN DEL SIGUIENTE PERÍODO",
+    fontsize=10.3, fontweight="bold", color=BLACK
+)
+fig2.text(
+    0.022, 0.922,
+    "Ajuste semanal sobre los 30 días analizados (Abril S1–S4) y proyección operativa de las próximas 4 semanas (Mayo S5–S8)",
+    fontsize=8.1, color=DARK_SUB
 )
 fig2.savefig(OUT_FIG2, dpi=300, facecolor="white")
 plt.close(fig2)
@@ -257,277 +574,133 @@ plt.close(fig2)
 print("Figuras generadas:", OUT_FIG1, OUT_FIG2)
 
 # ==============================================================================
-# 4. HTML SOBRIO Y MINIMALISTA DE 1 PÁGINA (SIN INTEGRANTES, SIN PÁRRAFOS)
+# 7. HTML DE 1 PÁGINA A4 (SIN TEXTOS INICIALES, TÍTULOS Y TEXTOS EN NEGRO)
 # ==============================================================================
-html_content = f"""<!DOCTYPE html>
+html_content = """<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Reporte Ejecutivo — Solución Tecnológica de Pronóstico de Ventas</title>
+<title>Informe Ejecutivo — Análisis de Ventas y Proyección de Demanda</title>
 <style>
-  @page {{
+  @page {
     size: A4 portrait;
     margin: 0;
-  }}
-  * {{
+  }
+  * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-  }}
-  html, body {{
+  }
+  html, body {
     width: 210mm;
     height: 297mm;
     overflow: hidden;
     font-family: 'Segoe UI', Calibri, Arial, sans-serif;
     background: #FFFFFF;
-    color: #1E293B;
+    color: #000000;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-  }}
-  .page {{
+  }
+  .page {
     width: 210mm;
     height: 297mm;
-    padding: 9mm 11mm 7mm 11mm;
+    padding: 8mm 10mm 7mm 10mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-  }}
-
-  /* Encabezado limpio */
-  .header {{
-    border-bottom: 2.5px solid #1B365D;
-    padding-bottom: 7px;
+    gap: 5mm;
+  }
+  .header {
+    border-bottom: 2.5px solid #000000;
+    padding-bottom: 6px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-  }}
-  .header h1 {{
+    flex-shrink: 0;
+  }
+  .header h1 {
     font-size: 13pt;
     font-weight: 800;
-    color: #1B365D;
+    color: #000000;
     line-height: 1.15;
     letter-spacing: -0.1px;
-  }}
-  .header .sub {{
-    font-size: 8.6pt;
-    color: #475569;
-    margin-top: 2.5px;
+  }
+  .header .sub {
+    font-size: 8.5pt;
+    color: #222222;
+    margin-top: 2px;
     font-weight: 500;
-  }}
-  .header-meta {{
+  }
+  .header-meta {
     text-align: right;
     font-size: 7.6pt;
-    color: #64748B;
+    color: #000000;
     line-height: 1.3;
     white-space: nowrap;
-  }}
-  .header-meta strong {{
-    color: #1B365D;
+  }
+  .header-meta strong {
+    color: #000000;
     display: block;
     font-size: 8pt;
-  }}
-
-  /* 3 Indicadores ejecutivos */
-  .kpi-row {{
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }}
-  .kpi-card {{
-    background: #F8FAFC;
-    border: 1px solid #CBD5E1;
-    border-left: 4px solid #1B365D;
-    padding: 6.5px 10px;
-  }}
-  .kpi-card.steel {{
-    border-left-color: #5A7D9A;
-  }}
-  .kpi-val {{
-    font-size: 13.5pt;
-    font-weight: 800;
-    color: #1B365D;
-    line-height: 1.1;
-  }}
-  .kpi-lbl {{
-    font-size: 7.6pt;
-    font-weight: 700;
-    color: #475569;
-    text-transform: uppercase;
-    margin-top: 2.5px;
-  }}
-
-  /* 2 Columnas de ideas cortas (cero párrafos) */
-  .ideas-grid {{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }}
-  .sec-col {{
-    border-top: 1.5px solid #1B365D;
-    padding-top: 5px;
-  }}
-  .sec-col.steel {{
-    border-top-color: #5A7D9A;
-  }}
-  .sec-title {{
-    font-size: 8.8pt;
-    font-weight: 800;
-    color: #1B365D;
-    text-transform: uppercase;
-    margin-bottom: 5px;
-    letter-spacing: 0.25px;
-  }}
-  .sec-col.steel .sec-title {{
-    color: #475569;
-  }}
-  ul.bullets {{
-    list-style: none;
+  }
+  .figures-wrap {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-  }}
-  ul.bullets li {{
-    font-size: 8.1pt;
-    line-height: 1.25;
-    color: #1E293B;
-    padding-left: 10px;
-    position: relative;
-  }}
-  ul.bullets li::before {{
-    content: "•";
-    position: absolute;
-    left: 0;
-    top: 0;
-    color: #1B365D;
-    font-weight: 900;
-  }}
-
-  /* Contenedores de Figuras */
-  .fig-box {{
+    justify-content: space-between;
+    gap: 4.5mm;
+    min-height: 0;
+  }
+  .fig-box {
     border: 1px solid #CBD5E1;
-    padding: 4px 6px;
+    padding: 4px 5px;
     background: #FFFFFF;
-  }}
-  .fig-box img {{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fig-box img {
     width: 100%;
     height: auto;
     display: block;
-  }}
-
-  /* Cierre de 3 decisiones clave */
-  .actions-row {{
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }}
-  .action-box {{
-    background: #F8FAFC;
-    border: 1px solid #CBD5E1;
-    border-top: 2.5px solid #1B365D;
-    padding: 5.5px 9px;
-    font-size: 7.9pt;
-    line-height: 1.28;
-    color: #1E293B;
-  }}
-  .action-box strong {{
-    color: #1B365D;
-    display: block;
-    font-size: 8.1pt;
-    margin-bottom: 1.5px;
-  }}
-
-  .footer {{
+  }
+  .footer {
     display: flex;
     justify-content: space-between;
-    font-size: 7pt;
-    color: #64748B;
-    border-top: 1px solid #CBD5E1;
+    font-size: 7.3pt;
+    color: #000000;
+    border-top: 1px solid #000000;
     padding-top: 4px;
-  }}
+    flex-shrink: 0;
+  }
 </style>
 </head>
 <body>
 <div class="page">
 
-  <!-- 1. ENCABEZADO CORPORATIVO (SIN INTEGRANTES) -->
   <div class="header">
     <div>
-      <h1>REPORTE EJECUTIVO: SOLUCIÓN TECNOLÓGICA DE PRONÓSTICO DE VENTAS</h1>
-      <div class="sub">Análisis Comercial por Categoría y Proyección Inteligente de Demanda</div>
+      <h1>INFORME EJECUTIVO: ANÁLISIS DE VENTAS Y PROYECCIÓN DE DEMANDA</h1>
+      <div class="sub">Panorama Comercial (30 Días), Principio de Pareto 80/20 y Proyección Semanal del Siguiente Período</div>
     </div>
     <div class="header-meta">
-      <strong>Período: 60 días (28/Mar – 26/May)</strong>
-      6 Categorías • 10 Productos
+      <strong>Período analizado: Abril (30 días)</strong>
+      Proyección: Mayo (4 semanas) • 10 Productos
     </div>
   </div>
 
-  <!-- 2. BANDA DE 3 INDICADORES SIMPLES -->
-  <div class="kpi-row">
-    <div class="kpi-card">
-      <div class="kpi-val">{fmt_int(total_unidades)} u</div>
-      <div class="kpi-lbl">Ventas Totales (60 días)</div>
+  <div class="figures-wrap">
+    <div class="fig-box">
+      <img src="artefactos_mlflow/fig1_ejecutivo_ventas_categorias.png" alt="Figura 1 Panorama Comercial 30 días y Pareto 80/20">
     </div>
-    <div class="kpi-card">
-      <div class="kpi-val">83,1 %</div>
-      <div class="kpi-lbl">Concentrado en 2 Categorías Líderes</div>
-    </div>
-    <div class="kpi-card steel">
-      <div class="kpi-val">{fmt_dec(r2_best_pct, 1)} %</div>
-      <div class="kpi-lbl">Exactitud del Pronóstico del Modelo</div>
-    </div>
-  </div>
-
-  <!-- 3. BLOQUE DE IDEAS CLAVE EN 1 LÍNEA (SIN PÁRRAFOS) -->
-  <div class="ideas-grid">
-    <div class="sec-col">
-      <div class="sec-title">Ideas Clave de Ventas</div>
-      <ul class="bullets">
-        <li><b>Accesorios lidera el negocio:</b> 512.276 unidades (64,9 % del total).</li>
-        <li><b>Computación es la 2.ª categoría:</b> 143.322 unidades (18,2 % del total).</li>
-        <li><b>3 productos mueven el 83 %:</b> Cable HDMI 4K, Monitor LG 24" y Cargador 65W.</li>
-        <li><b>Días feriados duplican ventas:</b> Demanda sube de {fmt_int(hol_global[0])} a {fmt_int(hol_global[1])} u/día.</li>
-      </ul>
-    </div>
-    <div class="sec-col steel">
-      <div class="sec-title">Solución Tecnológica</div>
-      <ul class="bullets">
-        <li><b>Pronóstico automático diario:</b> Proyecta ventas por producto y categoría.</li>
-        <li><b>Variables comerciales integradas:</b> Calendario, feriados, descuentos y clima.</li>
-        <li><b>Reposición preventiva:</b> Detecta faltantes de stock antes de días pico.</li>
-        <li><b>Simulación de descuentos:</b> Estima +{fmt_dec(elasticidad_pct, 0)} % de demanda con 20 % dto.</li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- 4. FIGURA 1: VENTAS — TOP PRODUCTOS AGRUPADOS POR CATEGORÍA -->
-  <div class="fig-box">
-    <img src="artefactos_mlflow/fig1_ejecutivo_ventas_categorias.png" alt="Figura 1 Ventas por Categoría y Producto">
-  </div>
-
-  <!-- 5. FIGURA 2: SOLUCIÓN DEL MODELO -->
-  <div class="fig-box">
-    <img src="artefactos_mlflow/fig2_ejecutivo_solucion_modelo.png" alt="Figura 2 Solución del Modelo Predictivo">
-  </div>
-
-  <!-- 6. CIERRE EJECUTIVO MÍNIMO (3 DECISIONES EN 1 LÍNEA) -->
-  <div class="actions-row">
-    <div class="action-box">
-      <strong>Compras</strong>
-      Aumentar stock base en <b>Accesorios</b> y <b>Computación</b> antes de feriados.
-    </div>
-    <div class="action-box">
-      <strong>Almacén</strong>
-      Programar alertas automáticas de reposición para fines de semana.
-    </div>
-    <div class="action-box">
-      <strong>Promociones</strong>
-      Impulsar <b>Audio</b> y <b>Tablets</b> con descuentos dirigidos del 15–20 %.
+    <div class="fig-box">
+      <img src="artefactos_mlflow/fig2_ejecutivo_solucion_modelo.png" alt="Figura 2 Validación Semanal Real vs Estimado y Proyección">
     </div>
   </div>
 
   <div class="footer">
-    <span>Reporte Ejecutivo Empresarial • Solución de Planificación Comercial</span>
-    <span>Datos validados de ventas e inventario (60 días)</span>
+    <span>Informe Ejecutivo de Gestión Comercial y Abastecimiento</span>
+    <span>Análisis de 30 días (Abril) y Proyección Semanal (Mayo)</span>
   </div>
 
 </div>
@@ -538,4 +711,4 @@ html_content = f"""<!DOCTYPE html>
 with open(OUT_HTML, "w", encoding="utf-8") as f:
     f.write(html_content)
 
-print("HTML simplificado y sobrio generado:", OUT_HTML)
+print("HTML ejecutivo generado:", OUT_HTML)

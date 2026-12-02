@@ -1,0 +1,46 @@
+{
+  "Retail_SVR_Optimizado": {
+    "registered_name": "Retail_SVR_Optimizado",
+    "version": 1,
+    "uri": "models:/Retail_SVR_Optimizado/1",
+    "source_run": "SVR_Temp_linear_C5.0",
+    "familia": "SVR_Temporal",
+    "RMSE_Test": 259.69,
+    "MAE_Test": 112.58,
+    "MAPE_Test": 8.09,
+    "R2_Test": 0.9849
+  },
+  "Retail_SVR_Baseline": {
+    "registered_name": "Retail_SVR_Baseline",
+    "version": 1,
+    "uri": "models:/Retail_SVR_Baseline/1",
+    "source_run": "Baseline_SVR_SinLags_poly_C5",
+    "familia": "Baseline_P2",
+    "RMSE_Test": 372.76,
+    "MAE_Test": 157.85,
+    "MAPE_Test": 10.16,
+    "R2_Test": 0.9689
+  },
+  "Retail_Ridge_Interpretable": {
+    "registered_name": "Retail_Ridge_Interpretable",
+    "version": 1,
+    "uri": "models:/Retail_Ridge_Interpretable/1",
+    "source_run": "Ridge_Temporal_Interpretable",
+    "familia": "Lineal_Interpretable",
+    "RMSE_Test": 328.55,
+    "MAE_Test": 132.38,
+    "MAPE_Test": 7.96,
+    "R2_Test": 0.9759
+  },
+  "Retail_MLP_Temporal": {
+    "registered_name": "Retail_MLP_Temporal",
+    "version": 1,
+    "uri": "models:/Retail_MLP_Temporal/1",
+    "source_run": "MLP_RedNeuronal_Temporal",
+    "familia": "Red_Neuronal_MLP",
+    "RMSE_Test": 277.95,
+    "MAE_Test": 122.01,
+    "MAPE_Test": 8.37,
+    "R2_Test": 0.9827
+  }
+}
