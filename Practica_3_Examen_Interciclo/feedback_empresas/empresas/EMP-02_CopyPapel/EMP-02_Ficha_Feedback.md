@@ -1,11 +1,11 @@
-# Ficha de Retroalimentación Empresarial — EMP-02 (CopyPapel)
+# Notas de la visita — EMP-02 (CopyPapel)
 
 **Fecha:** 01/12/2026 | **Modalidad:** Presencial | **Ciudad:** Chordeleg  
 **Equipo entrevistador (UPS):** PM Angel Patricio Lucero Loja, Joel Fernando Mejia Quizhpi, Elian David Villa Hernandez, Erick Andres Salinas Otavalo
 
 ---
 
-## 1. Datos de la Empresa y Contacto
+## 1. El local y la persona que nos atendió
 
 | Campo | Detalle |
 | :--- | :--- |
@@ -33,7 +33,7 @@
 
 ---
 
-## 3. Diagnóstico Operativo y Disponibilidad de Datos
+## 3. Cómo preparan sus pedidos
 
 - **3.1 Planificación actual:** [ ] Intuición / experiencia [ ] Excel manual [X] Reportes de POS / ERP [ ] Otro
 - **3.2 Principal dolor operativo:** [X] Quiebre de stock (agotados) [X] Sobrestock / capital detenido [ ] Caducidad / mermas [X] Picos en feriados o promociones
@@ -42,7 +42,7 @@
 
 ---
 
-## 4. Retroalimentación Cualitativa y Acuerdos
+## 4. Comentarios del comercio y Acuerdos
 
 - **4.1 Lo más valorado del pitch:** La simulación de descuentos y la comparación entre demanda esperada y existencias ayudan a decidir cuánto comprar sin inmovilizar dinero.
 - **4.2 Mejoras o adaptaciones sugeridas:** Conviene incluir papel, tinta y tóner como insumos críticos, además de una vista diaria para semanas de matrículas y entregas de proyectos.

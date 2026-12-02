@@ -1,11 +1,11 @@
-# Ficha de Retroalimentación Empresarial — EMP-04 (Bizancio - Sucursal San Blas)
+# Notas de la visita — EMP-04 (Bizancio - Sucursal San Blas)
 
 **Fecha:** 01/12/2026 | **Modalidad:** Presencial | **Ciudad:** San Blas - Cuenca  
 **Equipo entrevistador (UPS):** PM Angel Patricio Lucero Loja, Joel Fernando Mejia Quizhpi, Elian David Villa Hernandez, Erick Andres Salinas Otavalo
 
 ---
 
-## 1. Datos de la Empresa y Contacto
+## 1. El local y la persona que nos atendió
 
 | Campo | Detalle |
 | :--- | :--- |
@@ -33,7 +33,7 @@
 
 ---
 
-## 3. Diagnóstico Operativo y Disponibilidad de Datos
+## 3. Cómo preparan sus pedidos
 
 - **3.1 Planificación actual:** [ ] Intuición / experiencia [ ] Excel manual [X] Reportes de POS / ERP [ ] Otro
 - **3.2 Principal dolor operativo:** [X] Quiebre de stock (agotados) [X] Sobrestock / capital detenido [ ] Caducidad / mermas [X] Picos en feriados o promociones
@@ -42,7 +42,7 @@
 
 ---
 
-## 4. Retroalimentación Cualitativa y Acuerdos
+## 4. Comentarios del comercio y Acuerdos
 
 - **4.1 Lo más valorado del pitch:** Los gráficos de rotación y la alerta de sobrestock facilitan recomendar compras y promociones para muebles que permanecen mucho tiempo en exhibición.
 - **4.2 Mejoras o adaptaciones sugeridas:** Mostrar resultados por familia de muebles, incorporar ventas por cuotas y permitir registrar pedidos del cliente aunque el producto no esté disponible.

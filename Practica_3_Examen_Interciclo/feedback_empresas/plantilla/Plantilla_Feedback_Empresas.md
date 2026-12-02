@@ -1,11 +1,11 @@
-# Ficha de Retroalimentación de Empresa — Pitch Solución de Pronóstico de Demanda Retail
+# Notas de la visita al comercio
 
 > **Código de Ficha:** `EMP-____` | **Fecha:** `____ / ____ / 2026` | **Modalidad:** `[ ] Presencial  [ ] Virtual`  
 > **Instrucción:** Llenar una copia de esta ficha por cada empresa visitada (`Empresa_01_<nombre>.md`, `Empresa_02_<nombre>.md`, etc.). Todas las fichas llenas se incluirán como anexos del Informe Consolidado de Feedback (Actividad 3.6).
 
 ---
 
-## 1. Datos de la Empresa y Contacto
+## El local y la persona que nos atendió
 
 | Campo | Detalle |
 | :--- | :--- |
@@ -20,7 +20,7 @@
 
 ---
 
-## 2. Evaluación del Reporte Ejecutivo y Solución Presentada (Escala 1 a 5)
+## Qué les pareció el reporte (del 1 al 5)
 
 *Marque con `X`: **1** = Muy bajo / En desacuerdo · **2** = Bajo · **3** = Neutral · **4** = Alto · **5** = Muy alto / Totalmente de acuerdo*
 
@@ -34,7 +34,7 @@
 
 ---
 
-## 3. Diagnóstico Operativo y Disponibilidad de Datos
+## Cómo preparan sus pedidos
 
 1. **¿Cómo planifican actualmente sus compras y reposición de inventario?**
    - `[ ] Intuición / experiencia` `[ ] Excel manual` `[ ] Reportes de sistema POS / ERP` `[ ] Otro:` _______________________
@@ -49,7 +49,7 @@
 
 ---
 
-## 4. Retroalimentación Cualitativa del Pitch
+## Lo que nos contó el comercio
 
 - **¿Qué fue lo que más valoró del reporte y la propuesta?**
   > 
@@ -62,7 +62,7 @@
 
 ---
 
-## 5. Registro y Validación
+## Registro de la visita
 
 | Campo | Detalle |
 | :--- | :--- |

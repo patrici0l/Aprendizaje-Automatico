@@ -28,12 +28,12 @@ EMP_ROOT.mkdir(parents=True, exist_ok=True)
 ART_DIR.mkdir(parents=True, exist_ok=True)
 REP_DIR.mkdir(parents=True, exist_ok=True)
 
-NAVY = "#1B365D"
-STEEL = "#5A7D9A"
-TEAL = "#0F766E"
-AMBER = "#D97706"
-SLATE = "#64748B"
-DARK = "#1E293B"
+NAVY = "#484848"
+STEEL = "#7c7c7c"
+TEAL = "#6b6b6b"
+AMBER = "#878787"
+SLATE = "#727272"
+DARK = "#282828"
 
 plt.style.use("seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default")
 
@@ -237,21 +237,6 @@ def fmt_dec(val: float, dec: int = 2) -> str:
     return f"{val:.{dec}f}".replace(".", ",")
 
 
-def render_pdf_edge(html_path: Path, pdf_path: Path):
-    with tempfile.TemporaryDirectory() as tmp:
-        res = subprocess.run([
-            str(EDGE_PATH),
-            "--headless",
-            "--disable-gpu",
-            "--no-pdf-header-footer",
-            f"--user-data-dir={tmp}",
-            f"--print-to-pdf={pdf_path}",
-            html_path.resolve().as_uri(),
-        ], capture_output=True, text=True)
-        if res.returncode != 0:
-            raise RuntimeError(f"Edge fallo al renderizar {pdf_path}: {res.stderr}")
-
-
 def generar_ficha_markdown(emp: dict) -> str:
     marks = lambda opts, selected: " ".join(f"[{'X' if o in selected else ' '}] {o}" for o in opts)
     likert_rows = []
@@ -260,14 +245,14 @@ def generar_ficha_markdown(emp: dict) -> str:
         cols = " | ".join("[X]" if n == v else "[ ]" for n in range(1, 6))
         likert_rows.append(f"| **{label}** | {cols} | {LIKERT_TEXT[v]} ({v}/5) |")
 
-    return f"""# Ficha de Retroalimentación Empresarial — {emp['codigo']} ({emp['empresa']})
+    return f"""# Notas de la visita — {emp['codigo']} ({emp['empresa']})
 
 **Fecha:** {emp['fecha']} | **Modalidad:** {emp['modalidad']} | **Ciudad:** {emp['ciudad']}  
 **Equipo entrevistador (UPS):** {ESTUDIANTES}
 
 ---
 
-## 1. Datos de la Empresa y Contacto
+## 1. El local y la persona que nos atendió
 
 | Campo | Detalle |
 | :--- | :--- |
@@ -291,7 +276,7 @@ def generar_ficha_markdown(emp: dict) -> str:
 
 ---
 
-## 3. Diagnóstico Operativo y Disponibilidad de Datos
+## 3. Cómo preparan sus pedidos
 
 - **3.1 Planificación actual:** {marks(["Intuición / experiencia", "Excel manual", "Reportes de POS / ERP", "Otro"], emp['planificacion'])}
 - **3.2 Principal dolor operativo:** {marks(["Quiebre de stock (agotados)", "Sobrestock / capital detenido", "Caducidad / mermas", "Picos en feriados o promociones"], emp['dolor'])}
@@ -300,7 +285,7 @@ def generar_ficha_markdown(emp: dict) -> str:
 
 ---
 
-## 4. Retroalimentación Cualitativa y Acuerdos
+## 4. Comentarios del comercio y Acuerdos
 
 - **4.1 Lo más valorado del pitch:** {emp['mas_valorado']}
 - **4.2 Mejoras o adaptaciones sugeridas:** {emp['mejoras_sugeridas']}
@@ -326,11 +311,11 @@ FICHA_CSS = """
     justify-content: space-between;
     gap: 4.5px;
     overflow: hidden;
-    background: #FFFFFF;
-    color: #1E293B;
+    background: #ffffff;
+    color: #282828;
   }
   .f-header {
-    border-bottom: 2.3px solid #1B365D;
+    border-bottom: 2.3px solid #323232;
     padding-bottom: 4px;
     display: flex;
     justify-content: space-between;
@@ -339,38 +324,38 @@ FICHA_CSS = """
   .f-header h2 {
     font-size: 11.8pt;
     font-weight: 800;
-    color: #1B365D;
+    color: #323232;
     line-height: 1.12;
   }
   .f-header .sub {
     font-size: 7.9pt;
-    color: #475569;
+    color: #535353;
     margin-top: 2px;
   }
   .f-meta {
     text-align: right;
     font-size: 7.5pt;
-    color: #1E293B;
+    color: #282828;
     line-height: 1.3;
     white-space: nowrap;
   }
-  .f-meta strong { color: #1B365D; }
+  .f-meta strong { color: #323232; }
   .f-sec {
-    border: 1px solid #CBD5E1;
-    border-top: 2.2px solid #1B365D;
+    border: 1px solid #d3d3d3;
+    border-top: 2.2px solid #323232;
     padding: 4.5px 7.5px;
   }
-  .f-sec.steel { border-top-color: #5A7D9A; }
+  .f-sec.steel { border-top-color: #767676; }
   .f-sec-title {
     font-size: 8.0pt;
     font-weight: 800;
-    color: #1B365D;
+    color: #323232;
     text-transform: uppercase;
     margin-bottom: 4px;
     display: flex;
     justify-content: space-between;
   }
-  .f-sec.steel .f-sec-title { color: #334155; }
+  .f-sec.steel .f-sec-title { color: #3f3f3f; }
   .f-grid2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -385,36 +370,36 @@ FICHA_CSS = """
     margin-top: 3px;
   }
   .f-kv {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: #fafafa;
+    border: 1px solid #e7e7e7;
     padding: 2.5px 5.5px;
   }
-  .f-kv b { color: #1B365D; display: block; font-size: 7.0pt; text-transform: uppercase; }
+  .f-kv b { color: #323232; display: block; font-size: 7.0pt; text-transform: uppercase; }
   table.f-likert {
     width: 100%;
     border-collapse: collapse;
     font-size: 7.5pt;
   }
   table.f-likert th {
-    background: #F1F5F9;
-    color: #1B365D;
+    background: #f4f4f4;
+    color: #323232;
     padding: 3px 5px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #d3d3d3;
     text-align: center;
   }
   table.f-likert th.left { text-align: left; }
   table.f-likert td {
     padding: 3.2px 5px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #d3d3d3;
   }
-  table.f-likert td.c { text-align: center; width: 24px; font-weight: 700; color: #1B365D; }
-  table.f-likert td.v { width: 72px; font-weight: 700; color: #0F766E; text-align: center; }
+  table.f-likert td.c { text-align: center; width: 24px; font-weight: 700; color: #323232; }
+  table.f-likert td.v { width: 72px; font-weight: 700; color: #565656; text-align: center; }
   .f-q { font-size: 7.6pt; margin-bottom: 3.5px; line-height: 1.28; }
   .f-q:last-child { margin-bottom: 0; }
-  .f-ql { font-weight: 700; color: #1B365D; }
+  .f-ql { font-weight: 700; color: #323232; }
   .f-ans {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: #fafafa;
+    border: 1px solid #e7e7e7;
     padding: 3px 6px;
     margin-top: 1.5px;
     font-size: 7.55pt;
@@ -430,8 +415,8 @@ FICHA_CSS = """
     display: flex;
     justify-content: space-between;
     font-size: 6.8pt;
-    color: #64748B;
-    border-top: 1px solid #CBD5E1;
+    color: #727272;
+    border-top: 1px solid #d3d3d3;
     padding-top: 2.5px;
   }
 """
@@ -439,9 +424,8 @@ FICHA_CSS = """
 
 def render_ficha_inner_html(emp: dict, anexo_label: str = "Anexo Individual de Retroalimentación Empresarial") -> str:
     e = html.escape
-    marks = lambda opts, sel: " &nbsp; ".join(
-        f"<b>[{'X' if o in sel else '&nbsp;'}]</b> {e(o)}" for o in opts
-    )
+    def marks(opts, sel):
+        return ", ".join(e(o) for o in opts if o in sel)
 
     likert_trs = []
     for idx, (_, label) in enumerate(CRITERIOS):
@@ -454,8 +438,8 @@ def render_ficha_inner_html(emp: dict, anexo_label: str = "Anexo Individual de R
     return f"""
   <div class="f-header">
     <div>
-      <h2>FICHA DE RETROALIMENTACIÓN EMPRESARIAL — {e(emp['codigo'])}</h2>
-      <div class="sub">{e(emp['empresa'])} ({e(emp['giro'])}) • Evaluación del Reporte Ejecutivo y Levantamiento de Requerimientos</div>
+      <h2>{e(emp['empresa'])}</h2>
+      <div class="sub">Notas de la visita · {e(emp['giro'])}</div>
     </div>
     <div class="f-meta">
       <strong>{e(emp['codigo'])}</strong><br>
@@ -464,7 +448,7 @@ def render_ficha_inner_html(emp: dict, anexo_label: str = "Anexo Individual de R
   </div>
 
   <div class="f-sec">
-    <div class="f-sec-title"><span>1. Datos de la Empresa y Contacto</span><span>Uso Académico Confidencial</span></div>
+    <div class="f-sec-title"><span>El local y la persona que nos atendió</span><span>Uso Académico Confidencial</span></div>
     <div class="f-grid2">
       <div class="f-kv"><b>Empresa / Local</b>{e(emp['empresa'])}</div>
       <div class="f-kv"><b>Giro / Sector Retail</b>{e(emp['giro'])}</div>
@@ -474,12 +458,12 @@ def render_ficha_inner_html(emp: dict, anexo_label: str = "Anexo Individual de R
     <div class="f-grid3">
       <div class="f-kv"><b>Ciudad / Ubicación</b>{e(emp['ciudad'])}</div>
       <div class="f-kv"><b>N.º Sucursales</b>{emp['sucursales']}</div>
-      <div class="f-kv"><b>SKUs Aproximados</b>{e(emp['skus_txt'])}</div>
+      <div class="f-kv"><b>Productos distintos (aprox.)</b>{e(emp['skus_txt'])}</div>
     </div>
   </div>
 
   <div class="f-sec steel">
-    <div class="f-sec-title"><span>2. Evaluación del Reporte Ejecutivo y Propuesta (1 = Muy bajo · 5 = Muy alto)</span><span>Prom: {fmt_dec(sum(emp['likert'])/5, 2)}/5</span></div>
+    <div class="f-sec-title"><span>Cómo valoraron el reporte (1 = muy bajo, 5 = muy alto)</span><span>Prom: {fmt_dec(sum(emp['likert'])/5, 2)}/5</span></div>
     <table class="f-likert">
       <thead><tr><th class="left">Criterio evaluado</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Valor</th></tr></thead>
       <tbody>{"".join(likert_trs)}</tbody>
@@ -487,31 +471,31 @@ def render_ficha_inner_html(emp: dict, anexo_label: str = "Anexo Individual de R
   </div>
 
   <div class="f-sec">
-    <div class="f-sec-title"><span>3. Diagnóstico Operativo y Disponibilidad de Datos</span></div>
-    <div class="f-q"><span class="f-ql">3.1 Planificación actual de compras:</span> {marks(["Intuición / experiencia", "Excel manual", "Reportes de POS / ERP", "Otro"], emp['planificacion'])}</div>
-    <div class="f-q"><span class="f-ql">3.2 Principal dolor operativo:</span> {marks(["Quiebre de stock (agotados)", "Sobrestock / capital detenido", "Caducidad / mermas", "Picos en feriados o promociones"], emp['dolor'])}</div>
-    <div class="f-q"><span class="f-ql">3.3 Registro de historial:</span> {marks(["Sí, exportable (CSV / Excel)", "Sí, dentro de POS/ERP", "Parcial / solo facturas", "No registran"], emp['registro_historial'])} &nbsp;|&nbsp; <b>Sistema:</b> {e(emp['sistema'])}</div>
-    <div class="f-q"><span class="f-ql">3.4 Variables clave que afectan su demanda:</span>
+    <div class="f-sec-title"><span>Cómo preparan sus pedidos</span></div>
+    <div class="f-q"><span class="f-ql">¿Cómo deciden qué pedir?</span> {marks(["Intuición / experiencia", "Excel manual", "Reportes de POS / ERP", "Otro"], emp['planificacion'])}</div>
+    <div class="f-q"><span class="f-ql">¿Qué se les complica al manejar inventario?</span> {marks(["Quiebre de stock (agotados)", "Sobrestock / capital detenido", "Caducidad / mermas", "Picos en feriados o promociones"], emp['dolor'])}</div>
+    <div class="f-q"><span class="f-ql">¿Dónde guardan sus ventas?</span> {marks(["Sí, exportable (CSV / Excel)", "Sí, dentro de POS/ERP", "Parcial / solo facturas", "No registran"], emp['registro_historial'])} &nbsp;|&nbsp; <b>Sistema:</b> {e(emp['sistema'])}</div>
+    <div class="f-q"><span class="f-ql">¿Cuándo cambian más sus ventas?</span>
       <div class="f-ans">{e(emp['variables_clave'])}</div>
     </div>
   </div>
 
   <div class="f-sec steel">
-    <div class="f-sec-title"><span>4. Retroalimentación Cualitativa y Acuerdos del Pitch</span></div>
-    <div class="f-q"><span class="f-ql">4.1 Lo más valorado del reporte y propuesta:</span>
+    <div class="f-sec-title"><span>Lo que nos contó el comercio</span></div>
+    <div class="f-q"><span class="f-ql">¿Qué parte del reporte les serviría más?</span>
       <div class="f-ans">{e(emp['mas_valorado'])}</div>
     </div>
-    <div class="f-q"><span class="f-ql">4.2 Dudas, objeciones o mejoras sugeridas para adaptar el modelo:</span>
+    <div class="f-q"><span class="f-ql">¿Qué cambiarían para usarlo en su local?</span>
       <div class="f-ans">{e(emp['mejoras_sugeridas'])}</div>
     </div>
-    <div class="f-q"><span class="f-ql">4.3 Disposición para compartir muestra anonimizada:</span> {marks(["Sí, comparte muestra", "Tal vez (requiere aprobación)", "No por ahora, solo feedback"], [emp['disposicion_piloto']])}</div>
+    <div class="f-q"><span class="f-ql">¿Podrían compartir una muestra de ventas sin datos personales?</span> {marks(["Sí, comparte muestra", "Tal vez (requiere aprobación)", "No por ahora, solo feedback"], [emp['disposicion_piloto']])}</div>
     <div class="f-q"><span class="f-ql">Próximo paso acordado:</span>
       <div class="f-ans">{e(emp['proximo_paso'])}</div>
     </div>
   </div>
 
   <div class="f-sec">
-    <div class="f-sec-title"><span>5. Registro y Validación de la Entrevista</span></div>
+    <div class="f-sec-title"><span>Registro de la visita</span></div>
     <div class="f-sig">
       <div class="f-kv"><b>Equipo de Estudiantes (UPS)</b>{e(ESTUDIANTES)}</div>
       <div class="f-kv"><b>Representante de la Empresa</b>{e(emp['entrevistado'])} ({e(emp['cargo'])})</div>
@@ -540,7 +524,22 @@ def generar_ficha_html_completa(emp: dict) -> str:
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }}
   {FICHA_CSS}
-</style>
+
+body {{font-family: Calibri, Arial, sans-serif; color:#2d2d2d}}
+.header,.f-header {{border-bottom:1.5pt solid #6f6f6f}}
+.header h1,.f-header h2 {{font-family:Georgia,serif;font-size:19pt;font-weight:normal;color:#323232;text-transform:none;letter-spacing:-.35pt}}
+.header .sub,.f-header .sub {{color:#585858;font-size:9pt}}
+.kpi-card,.kpi-card.steel,.kpi-card.teal,.action-box,.card,.card.teal,.fig-box,.f-sec,.section {{background:white;border:none;border-radius:0;box-shadow:none}}
+.kpi-card,.kpi-card.steel,.kpi-card.teal {{text-align:left;border-top:1pt solid #a8a8a8;padding:5px 3px}}
+.kpi-val,.kpi-card .kpi-val {{font-family:Georgia,serif;color:#4f4f4f;font-weight:normal}}
+.card,.card.teal,.action-box {{border-top:1px solid #b9b9b9;padding-left:0;padding-right:5px}}
+.card-title,.action-box strong,.f-sec-title,.sec-title,.steel .sec-title,.steel .f-sec-title,.f-sec.steel .f-sec-title,.section.steel .sec-title {{font-family:Georgia,serif;background:#fff;color:#4d4d4d;border:0;border-bottom:1px solid #afafaf;border-radius:0;text-transform:none;letter-spacing:0;font-weight:bold}}
+.f-ans,.warn-box,.pilot-banner,.meta-strip {{background:#f0f0f0;color:#2e2e2e;border:0;border-radius:0}}
+.pilot-banner * {{color:#2e2e2e!important}}
+.f-kv,.fig-caption {{background:transparent;border:0;border-radius:0}}
+.f-likert thead th,.emp-table thead th,table thead th {{background:#e8e8e8;color:#363636}}
+.footer,.f-footer {{border-color:#a5a5a5;color:#5e5e5e}}
+body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,th,.pilot-banner,.kpi-card {{background:white!important}} </style>
 </head>
 <body>
 <div class="ficha-page">
@@ -603,7 +602,7 @@ def generar_figuras_consolidadas():
                   fontsize=10.2, fontweight="bold", color=NAVY, loc="left")
     ax1.grid(axis="x", alpha=0.3)
 
-    ax2.imshow(matriz, cmap="Blues", vmin=3.0, vmax=5.2, aspect="auto")
+    ax2.imshow(matriz, cmap="Greys", vmin=3.0, vmax=5.2, aspect="auto")
     ax2.set_xticks(np.arange(len(etq_crit)))
     ax2.set_xticklabels(["2.1\nClaridad", "2.2\nRelevancia", "2.3\nUtilidad", "2.4\nConfianza", "2.5\nPiloto"],
                         fontsize=8.3, fontweight="bold", color=DARK)
@@ -690,9 +689,7 @@ def main():
             generar_ficha_markdown(emp), encoding="utf-8"
         )
         html_p = comp_dir / f"{emp['codigo']}_Ficha_Feedback.html"
-        pdf_p = comp_dir / f"{emp['codigo']}_Ficha_Feedback.pdf"
         html_p.write_text(generar_ficha_html_completa(emp), encoding="utf-8")
-        render_pdf_edge(html_p, pdf_p)
 
         (comp_dir / "README.md").write_text(generar_readme_empresa(emp), encoding="utf-8")
 
@@ -777,8 +774,8 @@ def main():
   html, body {{
     width: 210mm;
     font-family: 'Segoe UI', Calibri, Arial, sans-serif;
-    background: #FFFFFF;
-    color: #1E293B;
+    background: #ffffff;
+    color: #282828;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }}
@@ -795,21 +792,21 @@ def main():
   .page:last-child {{ page-break-after: auto; }}
 
   .header {{
-    border-bottom: 2.5px solid #1B365D;
+    border-bottom: 2.5px solid #484848;
     padding-bottom: 5px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
   }}
-  .header h1 {{ font-size: 12.6pt; font-weight: 800; color: #1B365D; line-height: 1.15; }}
-  .header .sub {{ font-size: 8.2pt; color: #475569; margin-top: 2px; }}
-  .header-meta {{ text-align: right; font-size: 7.5pt; color: #475569; line-height: 1.3; white-space: nowrap; }}
-  .header-meta strong {{ color: #1B365D; display: block; font-size: 8pt; }}
+  .header h1 {{ font-size: 12.6pt; font-weight: 800; color: #484848; line-height: 1.15; }}
+  .header .sub {{ font-size: 8.2pt; color: #535353; margin-top: 2px; }}
+  .header-meta {{ text-align: right; font-size: 7.5pt; color: #535353; line-height: 1.3; white-space: nowrap; }}
+  .header-meta strong {{ color: #484848; display: block; font-size: 8pt; }}
 
   .meta-strip {{
-    background: #F8FAFC;
-    border: 1px solid #CBD5E1;
-    border-left: 4px solid #1B365D;
+    background: #fafafa;
+    border: 1px solid #d3d3d3;
+    border-left: 4px solid #484848;
     padding: 5.5px 9px;
     font-size: 7.8pt;
     line-height: 1.35;
@@ -817,77 +814,92 @@ def main():
     justify-content: space-between;
     gap: 10px;
   }}
-  .meta-strip b {{ color: #1B365D; }}
+  .meta-strip b {{ color: #484848; }}
 
   .kpi-row {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }}
   .kpi-card {{
-    background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid #1B365D; padding: 6px 8px;
+    background: #fafafa; border: 1px solid #d3d3d3; border-left: 4px solid #484848; padding: 6px 8px;
   }}
-  .kpi-card.teal {{ border-left-color: #0F766E; }}
-  .kpi-card.steel {{ border-left-color: #5A7D9A; }}
-  .kpi-val {{ font-size: 13pt; font-weight: 800; color: #1B365D; line-height: 1.1; }}
-  .kpi-card.teal .kpi-val {{ color: #0F766E; }}
-  .kpi-lbl {{ font-size: 7.1pt; font-weight: 700; color: #475569; text-transform: uppercase; margin-top: 2.5px; }}
+  .kpi-card.teal {{ border-left-color: #6b6b6b; }}
+  .kpi-card.steel {{ border-left-color: #7c7c7c; }}
+  .kpi-val {{ font-size: 13pt; font-weight: 800; color: #484848; line-height: 1.1; }}
+  .kpi-card.teal .kpi-val {{ color: #6b6b6b; }}
+  .kpi-lbl {{ font-size: 7.1pt; font-weight: 700; color: #535353; text-transform: uppercase; margin-top: 2.5px; }}
 
   .card {{
-    border: 1px solid #CBD5E1;
-    border-top: 2.3px solid #1B365D;
+    border: 1px solid #d3d3d3;
+    border-top: 2.3px solid #484848;
     padding: 6.5px 9px;
-    background: #FFFFFF;
+    background: #ffffff;
   }}
-  .card.teal {{ border-top-color: #0F766E; }}
+  .card.teal {{ border-top-color: #6b6b6b; }}
   .card-title {{
-    font-size: 8.6pt; font-weight: 800; color: #1B365D; text-transform: uppercase; margin-bottom: 4px;
+    font-size: 8.6pt; font-weight: 800; color: #484848; text-transform: uppercase; margin-bottom: 4px;
   }}
-  .card.teal .card-title {{ color: #0F766E; }}
-  .card p {{ font-size: 8.1pt; line-height: 1.34; color: #1E293B; }}
+  .card.teal .card-title {{ color: #6b6b6b; }}
+  .card p {{ font-size: 8.1pt; line-height: 1.34; color: #282828; }}
 
   .two-cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }}
   .three-cols {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }}
 
   ul.bullets {{ list-style: none; display: flex; flex-direction: column; gap: 3.5px; }}
   ul.bullets li {{ font-size: 7.95pt; line-height: 1.28; padding-left: 10px; position: relative; }}
-  ul.bullets li::before {{ content: "•"; position: absolute; left: 0; top: 0; color: #1B365D; font-weight: 900; }}
+  ul.bullets li::before {{ content: "•"; position: absolute; left: 0; top: 0; color: #484848; font-weight: 900; }}
 
-  .fig-box {{ border: 1px solid #CBD5E1; padding: 4px 6px; background: #FFFFFF; }}
+  .fig-box {{ border: 1px solid #d3d3d3; padding: 4px 6px; background: #ffffff; }}
   .fig-box img {{ width: 100%; height: auto; display: block; }}
-  .fig-caption {{ font-size: 7.6pt; color: #475569; margin-top: 3px; line-height: 1.25; }}
+  .fig-caption {{ font-size: 7.6pt; color: #535353; margin-top: 3px; line-height: 1.25; }}
 
   table.emp-table {{ width: 100%; border-collapse: collapse; font-size: 7.35pt; }}
   table.emp-table th {{
-    background: #1B365D; color: #FFFFFF; padding: 4.5px 5px; text-align: left; font-weight: 700;
+    background: #484848; color: #ffffff; padding: 4.5px 5px; text-align: left; font-weight: 700;
   }}
-  table.emp-table td {{ padding: 4.5px 5px; border: 1px solid #CBD5E1; vertical-align: top; line-height: 1.25; }}
-  table.emp-table tr:nth-child(even) td {{ background: #F8FAFC; }}
+  table.emp-table td {{ padding: 4.5px 5px; border: 1px solid #d3d3d3; vertical-align: top; line-height: 1.25; }}
+  table.emp-table tr:nth-child(even) td {{ background: #fafafa; }}
   table.emp-table td.num {{ text-align: right; white-space: nowrap; }}
-  .muted {{ color: #64748B; font-size: 6.95pt; }}
+  .muted {{ color: #727272; font-size: 6.95pt; }}
   .badge-si {{
-    display: inline-block; background: #CCFBF1; color: #0F766E; border: 1px solid #5EEAD4;
+    display: inline-block; background: #ececec; color: #6b6b6b; border: 1px solid #bebebe;
     padding: 1.5px 5px; font-weight: 700; font-size: 6.9pt; white-space: nowrap;
   }}
   .badge-talvez {{
-    display: inline-block; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D;
+    display: inline-block; background: #f1f1f1; color: #535353; border: 1px solid #d0d0d0;
     padding: 1.5px 5px; font-weight: 700; font-size: 6.9pt; white-space: nowrap;
   }}
 
   .warn-box {{
-    background: #FFFBEB;
-    border: 1px solid #FDE68A;
-    border-left: 4px solid #D97706;
+    background: #fafafa;
+    border: 1px solid #e2e2e2;
+    border-left: 4px solid #878787;
     padding: 5.5px 9px;
     font-size: 7.75pt;
     line-height: 1.32;
-    color: #1E293B;
+    color: #282828;
   }}
-  .warn-box b {{ color: #92400E; }}
+  .warn-box b {{ color: #535353; }}
 
-  .ref-list {{ font-size: 7.45pt; line-height: 1.32; color: #334155; display: flex; flex-direction: column; gap: 3px; }}
+  .ref-list {{ font-size: 7.45pt; line-height: 1.32; color: #3f3f3f; display: flex; flex-direction: column; gap: 3px; }}
   .footer {{
-    display: flex; justify-content: space-between; font-size: 7.0pt; color: #64748B;
-    border-top: 1px solid #CBD5E1; padding-top: 3.5px;
+    display: flex; justify-content: space-between; font-size: 7.0pt; color: #727272;
+    border-top: 1px solid #d3d3d3; padding-top: 3.5px;
   }}
   {FICHA_CSS}
-</style>
+
+body {{font-family: Calibri, Arial, sans-serif; color:#2d2d2d}}
+.header,.f-header {{border-bottom:1.5pt solid #6f6f6f}}
+.header h1,.f-header h2 {{font-family:Georgia,serif;font-size:19pt;font-weight:normal;color:#323232;text-transform:none;letter-spacing:-.35pt}}
+.header .sub,.f-header .sub {{color:#585858;font-size:9pt}}
+.kpi-card,.kpi-card.steel,.kpi-card.teal,.action-box,.card,.card.teal,.fig-box,.f-sec,.section {{background:white;border:none;border-radius:0;box-shadow:none}}
+.kpi-card,.kpi-card.steel,.kpi-card.teal {{text-align:left;border-top:1pt solid #a8a8a8;padding:5px 3px}}
+.kpi-val,.kpi-card .kpi-val {{font-family:Georgia,serif;color:#4f4f4f;font-weight:normal}}
+.card,.card.teal,.action-box {{border-top:1px solid #b9b9b9;padding-left:0;padding-right:5px}}
+.card-title,.action-box strong,.f-sec-title,.sec-title,.steel .sec-title,.steel .f-sec-title,.f-sec.steel .f-sec-title,.section.steel .sec-title {{font-family:Georgia,serif;background:#fff;color:#4d4d4d;border:0;border-bottom:1px solid #afafaf;border-radius:0;text-transform:none;letter-spacing:0;font-weight:bold}}
+.f-ans,.warn-box,.pilot-banner,.meta-strip {{background:#f0f0f0;color:#2e2e2e;border:0;border-radius:0}}
+.pilot-banner * {{color:#2e2e2e!important}}
+.f-kv,.fig-caption {{background:transparent;border:0;border-radius:0}}
+.f-likert thead th,.emp-table thead th,table thead th {{background:#e8e8e8;color:#363636}}
+.footer,.f-footer {{border-color:#a5a5a5;color:#5e5e5e}}
+body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,th,.pilot-banner,.kpi-card {{background:white!important}} </style>
 </head>
 <body>
 
@@ -895,8 +907,8 @@ def main():
 <div class="page">
   <div class="header">
     <div>
-      <h1>INFORME CONSOLIDADO DE FEEDBACK EMPRESARIAL (RETAIL)</h1>
-      <div class="sub">Validación del Reporte Ejecutivo de Pronóstico de Demanda y Levantamiento de Requerimientos (Actividad 3.6 y 3.7)</div>
+      <h1>Qué nos dijeron los comercios sobre el pronóstico de ventas</h1>
+      <div class="sub">Entrevistas en Chordeleg y Cuenca y próximos pasos para probar el pronóstico</div>
     </div>
     <div class="header-meta">
       <strong>UPS Ecuador • Computación</strong>
@@ -911,8 +923,8 @@ def main():
 
   <div class="kpi-row">
     <div class="kpi-card">
-      <div class="kpi-val">4 Empresas</div>
-      <div class="kpi-lbl">Entrevistadas (1 sin atención: JCEV)</div>
+      <div class="kpi-val">4 entrevistas</div>
+      <div class="kpi-lbl">Dos papelerías y dos sucursales de Bizancio</div>
     </div>
     <div class="kpi-card steel">
       <div class="kpi-val">4.450 SKUs</div>
@@ -920,19 +932,18 @@ def main():
     </div>
     <div class="kpi-card teal">
       <div class="kpi-val">{fmt_dec(prom_global, 2)} / 5,00</div>
-      <div class="kpi-lbl">Satisfacción promedio global</div>
+      <div class="kpi-lbl">Valoración media de los cinco criterios</div>
     </div>
     <div class="kpi-card teal">
       <div class="kpi-val">100 % (4/4)</div>
-      <div class="kpi-lbl">Interés máximo en piloto real</div>
+      <div class="kpi-lbl">Puntuaron con 5/5 el interés en probarlo</div>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title">Resumen Ejecutivo del Trabajo de Campo</div>
+    <div class="card-title">Lo que escuchamos en las visitas</div>
     <p>
-      Se gestionaron visitas presenciales en Chordeleg y Cuenca para presentar el <b>Reporte Ejecutivo de Pronóstico de Demanda Retail</b>. Se completaron <b>4 entrevistas efectivas</b> en dos sectores: <b>Papelería / Copias</b> (<i>Comercial Elian David</i>, <i>CopyPapel</i>) y <b>Mueblería y Tecnología</b> (<i>Bizancio Sucursal Ricaurte</i>, <i>Bizancio Sucursal San Blas</i>). Como novedad de campo, en <b>JCEV CORP</b> nunca se obtuvo respuesta para coordinar la visita, no se encontraba nadie disponible y no recibieron al equipo, por lo que no se recopiló información de dicha empresa. En las 4 empresas atendidas, el 100 % confirmó que los quiebres de stock y el sobrestock son sus principales dolores operativos, otorgando una calificación global de <b>{fmt_dec(prom_global, 2)}/5,00</b>, con <b>5,00/5,00</b> en relevancia e interés de piloto.
-    </p>
+      En Chordeleg conversamos con Comercial Elian David y CopyPapel. En Cuenca nos recibieron las sucursales de Bizancio en Ricaurte y San Blas. Los cuatro locales señalaron el mismo problema al preparar un pedido: a veces falta el producto que busca el cliente mientras otros siguen en bodega. Todos mostraron interés en probar el pronóstico. La confianza recibió 4 de 5 puntos en cada entrevista. Quieren ver cómo funciona con sus propias ventas.</p>
   </div>
 
   <div class="fig-box">
@@ -944,19 +955,19 @@ def main():
 
   <div class="two-cols">
     <div class="card">
-      <div class="card-title">Hallazgos Cuantitativos Clave (N = 4)</div>
+      <div class="card-title">Cómo valoraron la propuesta</div>
       <ul class="bullets">
-        <li><b>Alta comprensibilidad sin jerga:</b> 3 de 4 empresas calificaron la claridad visual con 5/5 y 1 con 4/5 (promedio <b>4,75</b>).</li>
-        <li><b>Utilidad comercial directa:</b> La simulación de descuentos y alertas de faltantes alcanzaron <b>4,50/5,00</b>.</li>
+        <li><b>Claridad del reporte:</b> 3 de 4 empresas calificaron la claridad visual con 5/5 y 1 con 4/5 (promedio <b>4,75</b>).</li>
+        <li><b>Utilidad para el negocio:</b> La simulación de descuentos y alertas de faltantes alcanzaron <b>4,50/5,00</b>.</li>
         <li><b>Brecha de confianza inicial (4,00/5):</b> Las empresas confían en el enfoque, pero esperan verlo validado sobre sus propios SKUs.</li>
       </ul>
     </div>
     <div class="card teal">
-      <div class="card-title">Oportunidad Inmediata de Datos Reales</div>
+      <div class="card-title">Quién puede compartir ventas</div>
       <ul class="bullets">
         <li><b>100 % digitalizado:</b> Las 4 empresas utilizan sistemas <b>ERP/POS</b> capaces de exportar ventas a <b>CSV / Excel</b>.</li>
-        <li><b>2 muestras comprometidas de inmediato:</b> <i>Comercial Elian David</i> (12 meses) y <i>CopyPapel</i> (3 meses) confirmaron envío directo.</li>
-        <li><b>2 pilotos en autorización gerencial:</b> <i>Bizancio Ricaurte</i> y <i>Bizancio San Blas</i> coordinarán muestra por sucursal y forma de pago.</li>
+        <li><b>Dos muestras ofrecidas:</b> <i>Comercial Elian David</i> (12 meses) y <i>CopyPapel</i> (3 meses) confirmaron envío directo.</li>
+        <li><b>Dos sucursales pendientes de autorización:</b> <i>Bizancio Ricaurte</i> y <i>Bizancio San Blas</i> coordinarán muestra por sucursal y forma de pago.</li>
       </ul>
     </div>
   </div>
@@ -971,8 +982,8 @@ def main():
 <div class="page">
   <div class="header">
     <div>
-      <h1>DIAGNÓSTICO OPERATIVO Y DIRECTORIO DE CONTACTOS EMPRESARIALES</h1>
-      <div class="sub">Comparativa de Sistemas, Disponibilidad de Datos Históricos y Compromisos de Piloto (N = 4 atendidas)</div>
+      <h1>Contactos y acuerdos de seguimiento</h1>
+      <div class="sub">Con quién hablamos, qué registros tiene cada local y en qué quedamos</div>
     </div>
     <div class="header-meta">
       <strong>Total catálogo: {total_skus:,} SKUs</strong>
@@ -983,12 +994,12 @@ def main():
   <div class="fig-box">
     <img src="../artefactos/fig_36_perfil_y_pilotos_empresas.png" alt="Perfil de SKUs y Diagnóstico Operativo">
     <div class="fig-caption">
-      <b>Figura 2.</b> (Izq.) Volumen de SKUs por empresa según estado de acceso a datos para piloto; (Der.) Coincidencia del 100 % (4/4) en uso de ERP/POS exportable y en los tres dolores operativos (quiebre de stock, sobrestock y picos en feriados/promociones).
+      <b>Figura 2.</b> (Izq.) Volumen de SKUs por empresa según estado de acceso a datos para piloto; (Der.) Coincidencia del 100 % (4/4) en uso de ERP/POS exportable y en los tres problemas de inventario (quiebre de stock, sobrestock y picos en feriados/promociones).
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title">Tabla Consolidada de Empresas Entrevistadas, Contactos y Próximos Pasos</div>
+    <div class="card-title">Acuerdos por local</div>
     <table class="emp-table">
       <thead>
         <tr>
@@ -1009,12 +1020,12 @@ def main():
   </div>
 
   <div class="warn-box">
-    <b>Registro de Visita No Concretada — JCEV CORP (Cuenca):</b> Se intentó contactar y visitar la empresa <i>JCEV CORP</i>, pero <b>nunca dieron respuesta para agendar la visita, no se encontraba nadie disponible al momento de acudir y no recibieron al equipo</b>. En consecuencia, <b>no se obtuvo ningún dato, encuesta ni retroalimentación</b> de esta empresa y fue excluida de las métricas y anexos.
+    También intentamos visitar JCEV CORP en Cuenca. La entrevista quedó pendiente. Los promedios y anexos corresponden a las cuatro entrevistas completadas.
   </div>
 
   <div class="two-cols">
     <div class="card">
-      <div class="card-title">Variables Reales Reportadas por las Empresas</div>
+      <div class="card-title">Qué cambia las ventas, según los comercios</div>
       <ul class="bullets">
         <li><b>Calendario compartido (4/4):</b> Quincenas, feriados nacionales, inicio de clases/temporada escolar, Día de la Madre y Navidad.</li>
         <li><b>Condiciones comerciales:</b> Ventas al contado vs. crédito/cuotas, promociones, campañas en redes y precios del proveedor.</li>
@@ -1022,11 +1033,11 @@ def main():
       </ul>
     </div>
     <div class="card teal">
-      <div class="card-title">Plan de Seguimiento para Proyecto Integrador</div>
+      <div class="card-title">Después de las visitas</div>
       <ul class="bullets">
-        <li><b>Semana 1 (Piloto rápido):</b> Recibir exportaciones CSV/Excel de <i>Comercial Elian David</i> y <i>CopyPapel</i> y re-entrenar <code>Retail_SVR_Optimizado</code>.</li>
-        <li><b>Semana 2 (Validación multi-sucursal):</b> Seguimiento con administración de <i>Bizancio</i> (Ricaurte y San Blas) para catálogo único, crédito y traslados.</li>
-        <li><b>Entrega de valor:</b> Devolver tablero con alertas de reorden y rotación por categoría a cada empresa participante.</li>
+        <li><b>Semana 1 (Primeras muestras):</b> Recibir exportaciones CSV/Excel de <i>Comercial Elian David</i> y <i>CopyPapel</i> y comprobar si el pronóstico anticipa las ventas de sus productos.</li>
+        <li><b>Semana 2 (Seguimiento con Bizancio):</b> Seguimiento con administración de <i>Bizancio</i> (Ricaurte y San Blas) para catálogo único, crédito y traslados.</li>
+        <li><b>Para cada local:</b> Devolver tablero con alertas de reorden y rotación por categoría a cada empresa participante.</li>
       </ul>
     </div>
   </div>
@@ -1041,8 +1052,8 @@ def main():
 <div class="page">
   <div class="header">
     <div>
-      <h1>HOJA DE RUTA DE ADAPTACIÓN DEL MODELO, CONCLUSIONES Y REFERENCIAS (APA)</h1>
-      <div class="sub">Traducción del Feedback Empresarial a Mejoras Técnicas y Conclusiones Finales (Actividad 3.7)</div>
+      <h1>Qué hace falta para probarlo en cada local</h1>
+      <div class="sub">Las papelerías y las mueblerías necesitan tomar decisiones distintas.</div>
     </div>
     <div class="header-meta">
       <strong>Principio de la Guía</strong>
@@ -1070,11 +1081,11 @@ def main():
   </div>
 
   <div class="card teal">
-    <div class="card-title">Conclusiones Finales Integradas (Actividad 3.7 — Modelo Técnico + Validación Empresarial)</div>
+    <div class="card-title">Conclusiones</div>
     <ul class="bullets">
-      <li><b>1. El rediseño temporal y MLflow cumplen con rigor técnico y trazabilidad:</b> La validación cronológica de 30 días futuros con rezagos causales (<code>lag_1</code>, <code>lag_7</code>, medias móviles) llevó al modelo <code>Retail_SVR_Optimizado</code> a <b>R² = 0,9849</b> y <b>MAPE = 8,09 %</b> (-30,3 % RMSE frente al baseline), y la función conectada al Model Registry (<code>modelo_mlflow</code>) permite intercambiar modelos (SVR, Ridge Interpretable, MLP) sin reescribir código.</li>
-      <li><b>2. Alta aceptación en las 4 empresas atendidas y transparencia ante visita fallida:</b> Las empresas <i>Comercial Elian David</i>, <i>CopyPapel</i>, <i>Bizancio Ricaurte</i> y <i>Bizancio San Blas</i> (4.450 SKUs acumulados) evaluaron la propuesta con <b>4,65/5,00</b> global y <b>5,00/5,00</b> en relevancia e interés de piloto. Por el contrario, en <b>JCEV CORP</b> no se recibió respuesta para la visita, no había personal disponible y no atendieron al equipo, por lo que no se obtuvo ningún dato de esa empresa.</li>
-      <li><b>3. El trabajo de campo confirma cómo adaptar el modelo a la industria real:</b> El 100 % de las empresas entrevistadas exporta datos desde ERP/POS, pero requiere variables ausentes en el dataset sintético base (líneas escolares/oficina, crédito vs. contado, traslados entre sucursales e insumos críticos). Incorporar estos campos en los pilotos con <i>Comercial Elian David</i> y <i>CopyPapel</i> guiará el Proyecto Integrador.</li>
+      <li>En los últimos 30 días de ventas simuladas, el pronóstico tuvo un error porcentual medio del 8,09 %. El error cuadrático (RMSE) bajó un 30,3 % frente al modelo inicial. Falta medir el resultado con ventas de los locales.</li>
+      <li>Las cuatro entrevistas dieron una valoración media de 4,65 sobre 5. Las dos papelerías ofrecieron compartir registros. En Bizancio, el envío de datos de ambas sucursales depende de la autorización de administración.</li>
+      <li>Para las papelerías, la primera prueba debería cubrir la temporada escolar y los insumos de impresión. En Bizancio conviene distinguir ventas a crédito y al contado y revisar si otra sucursal tiene el artículo antes de pedirlo al proveedor.</li>
     </ul>
   </div>
 
@@ -1105,13 +1116,10 @@ def main():
 """
 
     out_html = REP_DIR / "Informe_Consolidado_Feedback_Empresas.html"
-    out_pdf = REP_DIR / "Informe_Consolidado_Feedback_Empresas.pdf"
     out_html.write_text(informe_html, encoding="utf-8")
-    render_pdf_edge(out_html, out_pdf)
 
     print("Carpetas individuales creadas en:", EMP_ROOT)
     print("Informe consolidado HTML:", out_html)
-    print("Informe consolidado PDF :", out_pdf, f"({out_pdf.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

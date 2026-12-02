@@ -1,11 +1,11 @@
-# Ficha de Retroalimentación Empresarial — EMP-03 (Bizancio - Sucursal Ricaurte)
+# Notas de la visita — EMP-03 (Bizancio - Sucursal Ricaurte)
 
 **Fecha:** 01/12/2026 | **Modalidad:** Presencial | **Ciudad:** Cuenca - Ricaurte  
 **Equipo entrevistador (UPS):** PM Angel Patricio Lucero Loja, Joel Fernando Mejia Quizhpi, Elian David Villa Hernandez, Erick Andres Salinas Otavalo
 
 ---
 
-## 1. Datos de la Empresa y Contacto
+## 1. El local y la persona que nos atendió
 
 | Campo | Detalle |
 | :--- | :--- |
@@ -33,7 +33,7 @@
 
 ---
 
-## 3. Diagnóstico Operativo y Disponibilidad de Datos
+## 3. Cómo preparan sus pedidos
 
 - **3.1 Planificación actual:** [ ] Intuición / experiencia [ ] Excel manual [X] Reportes de POS / ERP [ ] Otro
 - **3.2 Principal dolor operativo:** [X] Quiebre de stock (agotados) [X] Sobrestock / capital detenido [ ] Caducidad / mermas [X] Picos en feriados o promociones
@@ -42,7 +42,7 @@
 
 ---
 
-## 4. Retroalimentación Cualitativa y Acuerdos
+## 4. Comentarios del comercio y Acuerdos
 
 - **4.1 Lo más valorado del pitch:** La clasificación de productos por rotación y el pronóstico por sucursal permiten evitar exceso de muebles costosos y mantener disponibles los equipos más solicitados.
 - **4.2 Mejoras o adaptaciones sugeridas:** Separar ventas al contado y a crédito; considerar entregas pendientes, inventario en bodega y traslados entre las dos sucursales.

@@ -37,12 +37,12 @@ OUT_FIG2 = ART_DIR / "fig_rep2_pronostico_dos_categorias.png"
 OUT_HTML = REP_DIR / "Reporte_Ejecutivo_Retail_Pitch.html"
 OUT_PDF = REP_DIR / "Reporte_Ejecutivo_Retail_Pitch.pdf"
 
-NAVY = "#1B365D"
-STEEL = "#5A7D9A"
-TEAL = "#0F766E"
-AMBER = "#D97706"
-SLATE = "#64748B"
-DARK = "#1E293B"
+NAVY = "#484848"
+STEEL = "#7c7c7c"
+TEAL = "#6b6b6b"
+AMBER = "#878787"
+SLATE = "#727272"
+DARK = "#282828"
 
 plt.style.use("seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default")
 
@@ -75,7 +75,7 @@ def main():
     total_unidades = int(df_sales["cantidad_vendida"].sum())
     cat_tot = df_sales.groupby("categoria")["cantidad_vendida"].sum().sort_values(ascending=False)
     top2_cat_pct = (cat_tot.iloc[:2].sum() / total_unidades) * 100.0
-    exactitud_pct = 100.0 - float(m_opt_info["MAPE_Test"])
+    error_pct = float(m_opt_info["MAPE_Test"])
     mejora_rmse_pct = (1.0 - float(m_opt_info["RMSE_Test"]) / float(m_base_info["RMSE_Test"])) * 100.0
 
     # --------------------------------------------------------------------------
@@ -205,15 +205,15 @@ def main():
         proj_tot_14 = float(proj["pred"].sum())
         resumen_cat[pid] = {"prec": prec_p, "mape": mape_p, "proj_14d": proj_tot_14}
 
-        ax.plot(sub["fecha"], sub["cantidad_vendida"], color=NAVY, lw=2.1, marker="o", ms=3.8, label="Venta Real (Últimos 30 días)")
+        ax.plot(sub["fecha"], sub["cantidad_vendida"], color=NAVY, lw=2.1, marker="o", ms=3.8, label="Ventas simuladas (30 días)")
         ax.plot(sub["fecha"], sub["pred"], color=STEEL, lw=1.9, linestyle="--", marker="s", ms=3.2,
-                label=f"Estimación del Modelo (Precisión: {fmt_dec(prec_p, 1)}%)")
+                label=f"Estimación (error medio: {fmt_dec(mape_p, 1)}%)")
 
         # Continuidad visual al primer día proyectado
         x_p = pd.concat([sub["fecha"].iloc[-1:], proj["fecha"]])
         y_p = np.concatenate([[sub["pred"].iloc[-1]], proj["pred"].values])
         band = y_p * (mape_p / 100.0)
-        ax.fill_between(x_p, y_p - band, y_p + band, color=TEAL, alpha=0.14, label="Rango esperado (±error)")
+        ax.fill_between(x_p, y_p - band, y_p + band, color=TEAL, alpha=0.14, label="Banda ilustrativa (±error medio)")
         ax.plot(x_p, y_p, color=TEAL, lw=2.1, linestyle="-.", marker="D", ms=3.5,
                 label=f"Proyección Próximos 14 Días ({fmt_int(proj_tot_14)} u)")
 
@@ -255,8 +255,8 @@ def main():
   html, body {{
     width: 210mm;
     font-family: 'Segoe UI', Calibri, Arial, sans-serif;
-    background: #FFFFFF;
-    color: #1E293B;
+    background: #ffffff;
+    color: #282828;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }}
@@ -276,7 +276,7 @@ def main():
 
   /* Encabezado */
   .header {{
-    border-bottom: 2.5px solid #1B365D;
+    border-bottom: 2.5px solid #484848;
     padding-bottom: 6px;
     display: flex;
     justify-content: space-between;
@@ -285,24 +285,24 @@ def main():
   .header h1 {{
     font-size: 13pt;
     font-weight: 800;
-    color: #1B365D;
+    color: #484848;
     line-height: 1.15;
   }}
   .header .sub {{
     font-size: 8.5pt;
-    color: #475569;
+    color: #535353;
     margin-top: 2px;
     font-weight: 500;
   }}
   .header-meta {{
     text-align: right;
     font-size: 7.6pt;
-    color: #64748B;
+    color: #727272;
     line-height: 1.3;
     white-space: nowrap;
   }}
   .header-meta strong {{
-    color: #1B365D;
+    color: #484848;
     display: block;
     font-size: 8.1pt;
   }}
@@ -314,30 +314,30 @@ def main():
     gap: 8px;
   }}
   .kpi-card {{
-    background: #F8FAFC;
-    border: 1px solid #CBD5E1;
-    border-left: 4px solid #1B365D;
+    background: #fafafa;
+    border: 1px solid #d3d3d3;
+    border-left: 4px solid #484848;
     padding: 7px 9px;
   }}
   .kpi-card.teal {{
-    border-left-color: #0F766E;
+    border-left-color: #6b6b6b;
   }}
   .kpi-card.steel {{
-    border-left-color: #5A7D9A;
+    border-left-color: #7c7c7c;
   }}
   .kpi-val {{
     font-size: 13.5pt;
     font-weight: 800;
-    color: #1B365D;
+    color: #484848;
     line-height: 1.1;
   }}
   .kpi-card.teal .kpi-val {{
-    color: #0F766E;
+    color: #6b6b6b;
   }}
   .kpi-lbl {{
     font-size: 7.2pt;
     font-weight: 700;
-    color: #475569;
+    color: #535353;
     text-transform: uppercase;
     margin-top: 3px;
   }}
@@ -349,23 +349,23 @@ def main():
     gap: 12px;
   }}
   .card {{
-    border: 1px solid #CBD5E1;
-    border-top: 2.5px solid #1B365D;
+    border: 1px solid #d3d3d3;
+    border-top: 2.5px solid #484848;
     padding: 7px 9px;
-    background: #FFFFFF;
+    background: #ffffff;
   }}
   .card.teal {{
-    border-top-color: #0F766E;
+    border-top-color: #6b6b6b;
   }}
   .card-title {{
     font-size: 8.8pt;
     font-weight: 800;
-    color: #1B365D;
+    color: #484848;
     text-transform: uppercase;
     margin-bottom: 5px;
   }}
   .card.teal .card-title {{
-    color: #0F766E;
+    color: #6b6b6b;
   }}
   ul.bullets {{
     list-style: none;
@@ -384,19 +384,19 @@ def main():
     position: absolute;
     left: 0;
     top: 0;
-    color: #1B365D;
+    color: #484848;
     font-weight: 900;
   }}
 
   /* Contenedor de figura */
   .fig-box {{
-    border: 1px solid #CBD5E1;
+    border: 1px solid #d3d3d3;
     padding: 5px 6px;
-    background: #FFFFFF;
+    background: #ffffff;
   }}
   .fig-caption {{
     font-size: 7.8pt;
-    color: #475569;
+    color: #535353;
     margin-top: 4px;
     line-height: 1.25;
   }}
@@ -413,24 +413,24 @@ def main():
     gap: 9px;
   }}
   .action-box {{
-    background: #F8FAFC;
-    border: 1px solid #CBD5E1;
-    border-top: 2.5px solid #1B365D;
+    background: #fafafa;
+    border: 1px solid #d3d3d3;
+    border-top: 2.5px solid #484848;
     padding: 6px 8px;
     font-size: 8pt;
     line-height: 1.28;
   }}
   .action-box strong {{
-    color: #1B365D;
+    color: #484848;
     display: block;
     font-size: 8.3pt;
     margin-bottom: 2px;
   }}
 
   .pilot-banner {{
-    background: #F0FDF4;
-    border: 1px solid #99F6E4;
-    border-left: 5px solid #0F766E;
+    background: #f8f8f8;
+    border: 1px solid #d8d8d8;
+    border-left: 5px solid #6b6b6b;
     padding: 8px 11px;
     display: grid;
     grid-template-columns: 1.45fr 1fr;
@@ -440,20 +440,20 @@ def main():
   .pilot-banner h3 {{
     font-size: 9.4pt;
     font-weight: 800;
-    color: #0F766E;
+    color: #6b6b6b;
     margin-bottom: 3px;
   }}
   .pilot-banner p {{
     font-size: 8pt;
     line-height: 1.32;
-    color: #1E293B;
+    color: #282828;
   }}
   .pilot-steps {{
     font-size: 7.8pt;
     line-height: 1.35;
-    color: #1E293B;
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
+    color: #282828;
+    background: #ffffff;
+    border: 1px solid #d3d3d3;
     padding: 6px 8px;
   }}
 
@@ -461,11 +461,26 @@ def main():
     display: flex;
     justify-content: space-between;
     font-size: 7.1pt;
-    color: #64748B;
-    border-top: 1px solid #CBD5E1;
+    color: #727272;
+    border-top: 1px solid #d3d3d3;
     padding-top: 4px;
   }}
-</style>
+
+body {{font-family: Calibri, Arial, sans-serif; color:#2d2d2d}}
+.header,.f-header {{border-bottom:1.5pt solid #6f6f6f}}
+.header h1,.f-header h2 {{font-family:Georgia,serif;font-size:19pt;font-weight:normal;color:#323232;text-transform:none;letter-spacing:-.35pt}}
+.header .sub,.f-header .sub {{color:#585858;font-size:9pt}}
+.kpi-card,.kpi-card.steel,.kpi-card.teal,.action-box,.card,.card.teal,.fig-box,.f-sec,.section {{background:white;border:none;border-radius:0;box-shadow:none}}
+.kpi-card,.kpi-card.steel,.kpi-card.teal {{text-align:left;border-top:1pt solid #a8a8a8;padding:5px 3px}}
+.kpi-val,.kpi-card .kpi-val {{font-family:Georgia,serif;color:#4f4f4f;font-weight:normal}}
+.card,.card.teal,.action-box {{border-top:1px solid #b9b9b9;padding-left:0;padding-right:5px}}
+.card-title,.action-box strong,.f-sec-title,.sec-title,.steel .sec-title,.steel .f-sec-title,.f-sec.steel .f-sec-title,.section.steel .sec-title {{font-family:Georgia,serif;background:#fff;color:#4d4d4d;border:0;border-bottom:1px solid #afafaf;border-radius:0;text-transform:none;letter-spacing:0;font-weight:bold}}
+.f-ans,.warn-box,.pilot-banner,.meta-strip {{background:#f0f0f0;color:#2e2e2e;border:0;border-radius:0}}
+.pilot-banner * {{color:#2e2e2e!important}}
+.f-kv,.fig-caption {{background:transparent;border:0;border-radius:0}}
+.f-likert thead th,.emp-table thead th,table thead th {{background:#e8e8e8;color:#363636}}
+.footer,.f-footer {{border-color:#a5a5a5;color:#5e5e5e}}
+body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,th,.pilot-banner,.kpi-card {{background:white!important}} </style>
 </head>
 <body>
 
@@ -473,8 +488,8 @@ def main():
 <div class="page">
   <div class="header">
     <div>
-      <h1>REPORTE EJECUTIVO: PRONÓSTICO INTELIGENTE DE DEMANDA EN RETAIL</h1>
-      <div class="sub">Solución de Analítica Predictiva para Compras, Control de Inventario y Promociones</div>
+      <h1>¿Cuánto conviene pedir para la próxima semana?</h1>
+      <div class="sub">Un ejemplo con ventas simuladas de diez productos para planificar compras y promociones</div>
     </div>
     <div class="header-meta">
       <strong>Horizonte analizado: 120 días</strong>
@@ -489,33 +504,33 @@ def main():
     </div>
     <div class="kpi-card steel">
       <div class="kpi-val">{fmt_dec(top2_cat_pct, 1)} %</div>
-      <div class="kpi-lbl">Concentrado en Top 2 Categorías</div>
+      <div class="kpi-lbl">De las unidades vendidas en las dos categorías principales</div>
     </div>
     <div class="kpi-card teal">
-      <div class="kpi-val">{fmt_dec(exactitud_pct, 1)} %</div>
-      <div class="kpi-lbl">Exactitud en días futuros (30 d)</div>
+      <div class="kpi-val">{fmt_dec(error_pct, 1)} %</div>
+      <div class="kpi-lbl">Error porcentual medio en los últimos 30 días</div>
     </div>
     <div class="kpi-card teal">
       <div class="kpi-val">-{fmt_dec(mejora_rmse_pct, 1)} %</div>
-      <div class="kpi-lbl">Reducción de error vs modelo base</div>
+      <div class="kpi-lbl">Menor error cuadrático (RMSE) frente al modelo inicial</div>
     </div>
   </div>
 
   <div class="two-cols">
     <div class="card">
-      <div class="card-title">El Problema que Resuelve en su Negocio</div>
+      <div class="card-title">¿Dónde se complica el pedido?</div>
       <ul class="bullets">
         <li><b>Quiebres de stock en días pico:</b> Cuando un producto líder se agota en feriado o fin de semana, se pierde venta directa y clientes.</li>
         <li><b>Sobrestock innecesario:</b> Comprar sin diferenciar productos de alta y baja rotación inmoviliza capital en bodega.</li>
-        <li><b>Promociones a ciegas:</b> Aplicar descuentos sin estimar cuánto sube la demanda genera desabastecimiento inmediato.</li>
+        <li><b>Promociones a ciegas:</b> Aplicar descuentos sin estimar cuánto sube la demanda puede dejar la percha vacía antes de que termine la oferta.</li>
       </ul>
     </div>
     <div class="card teal">
-      <div class="card-title">Nuestra Solución Tecnológica</div>
+      <div class="card-title">Cómo preparar el pedido</div>
       <ul class="bullets">
         <li><b>Pronóstico diario por producto:</b> Estima cuántas unidades se venderán mañana y los próximos 14 días.</li>
         <li><b>Factores reales del comercio:</b> Considera día de semana, quincenas, feriados, promociones y tendencia reciente.</li>
-        <li><b>Alertas de reposición claras:</b> Compara la venta esperada contra el stock actual e indica cuánto pedir antes de agotarse.</li>
+        <li><b>Revisión de existencias:</b> Compare la venta prevista hasta la próxima entrega con las unidades disponibles y los pedidos en camino.</li>
       </ul>
     </div>
   </div>
@@ -529,16 +544,16 @@ def main():
 
   <div class="actions-row">
     <div class="action-box">
-      <strong>1. Transparencia para Gerencia</strong>
-      El sistema explica qué factores mueven sus ventas (historial reciente, quincena, descuento y feriado), sin ser una "caja negra".
+      <strong>Antes de comprar</strong>
+      Revise qué productos suelen venderse más en quincena y si el próximo pedido llega a tiempo.
     </div>
     <div class="action-box">
-      <strong>2. Simulador de Descuentos</strong>
-      Antes de lanzar una oferta del 15–20 %, estima el incremento de demanda para asegurar el inventario en percha.
+      <strong>Al preparar una oferta</strong>
+      Compare las ventas previstas con y sin descuento y compruebe si hay unidades para cubrir la promoción.
     </div>
     <div class="action-box">
-      <strong>3. Adaptable a Cada Local</strong>
-      Funciona a partir de su historial básico en Excel, CSV o sistema POS (fecha, producto, cantidad vendida y stock).
+      <strong>Para probarlo en su local</strong>
+      Podemos empezar con el registro de caja. Necesitamos la fecha, el producto y las unidades vendidas.
     </div>
   </div>
 
@@ -552,35 +567,35 @@ def main():
 <div class="page">
   <div class="header">
     <div>
-      <h1>VALIDACIÓN EN DOS CATEGORÍAS Y PROPUESTA DE PILOTO EMPRESARIAL</h1>
-      <div class="sub">Desempeño comprobado en productos de distinta rotación y valor unitario (30 días reales + 14 días proyectados)</div>
+      <h1>Dos productos, dos decisiones de compra</h1>
+      <div class="sub">Comparamos las estimaciones con 30 días de ventas simuladas y proyectamos las dos semanas siguientes.</div>
     </div>
     <div class="header-meta">
-      <strong>Modelo Activo en MLflow</strong>
-      Exactitud global: {fmt_dec(exactitud_pct, 1)} %
+      <strong>Prueba con datos simulados</strong>
+      Error porcentual medio: {fmt_dec(error_pct, 1)} %
     </div>
   </div>
 
   <div class="fig-box">
     <img src="{fig2_rel}" alt="Validación y Proyección en Dos Categorías Distintas">
     <div class="fig-caption">
-      <b>Figura 2.</b> Evaluación sobre 30 días reales no vistos por el modelo y proyección operativa de los siguientes 14 días: <b>Cable HDMI 4K</b> (Accesorios, alta rotación — precisión {fmt_dec(resumen_cat[4]['prec'], 1)}%) y <b>Monitor LG 24"</b> (Computación, alto ticket — precisión {fmt_dec(resumen_cat[70]['prec'], 1)}%).
+      <b>Figura 2.</b> Las líneas comparan las ventas simuladas con la estimación diaria. Después de la línea vertical se muestran 14 días proyectados sin descuentos ni feriados. <b>Cable HDMI 4K</b> (Accesorios, alta rotación, error medio {fmt_dec(resumen_cat[4]['mape'], 1)}%) y <b>Monitor LG 24"</b> (Computación, mayor valor, error medio {fmt_dec(resumen_cat[70]['mape'], 1)}%).
     </div>
   </div>
 
   <div class="two-cols">
     <div class="card">
-      <div class="card-title">¿Por qué el Modelo es Comprensible y Confiable?</div>
+      <div class="card-title">Cómo leer los resultados</div>
       <ul class="bullets">
-        <li><b>Diferencia comportamientos por categoría:</b> No mezcla la lógica de un accesorio masivo con un equipo de cómputo de mayor valor.</li>
-        <li><b>Anticipa el calendario comercial:</b> Captura con precisión el salto de ventas de fin de semana, quincenas y días festivos.</li>
-        <li><b>Métricas en lenguaje de negocio:</b> Reporta error porcentual (<b>{fmt_dec(float(m_opt_info['MAPE_Test']), 1)} %</b>), unidades por pedir y venta proyectada en dólares.</li>
+        <li><b>Al comparar los dos artículos:</b> El cable se vende en mayor volumen. Para el monitor, una compra de más deja más dinero inmovilizado por unidad.</li>
+        <li><b>Fechas que conviene revisar:</b> El cálculo tiene en cuenta si el día cae en fin de semana, quincena o feriado.</li>
+        <li><b>¿Cuánto suele variar la estimación?</b> Reporta error porcentual (<b>{fmt_dec(float(m_opt_info['MAPE_Test']), 1)} %</b>), unidades por pedir y venta proyectada en dólares.</li>
       </ul>
     </div>
     <div class="card teal">
-      <div class="card-title">Decisiones Operativas Inmediatas</div>
+      <div class="card-title">Qué revisar con el equipo</div>
       <ul class="bullets">
-        <li><b>Compras:</b> Reforzar inventario de las categorías líderes 48 horas antes de feriados y quincenas.</li>
+        <li><b>Compras:</b> Revise las categorías de mayor salida antes de cada feriado, según el plazo de entrega del proveedor.</li>
         <li><b>Bodega / Almacén:</b> Activar alertas tempranas cuando el stock caiga por debajo de la demanda proyectada a 7 días.</li>
         <li><b>Ventas / Marketing:</b> Programar promociones dirigidas en categorías de rotación media verificando disponibilidad previa.</li>
       </ul>
@@ -589,7 +604,7 @@ def main():
 
   <div class="pilot-banner">
     <div>
-      <h3>Propuesta de Piloto Académico-Empresarial (Sin Costo)</h3>
+      <h3>Una prueba sin costo con sus productos</h3>
       <p>
         Buscamos empresas de retail interesadas en validar esta herramienta con sus propios datos históricos (de forma confidencial y anonimizada). A cambio de su retroalimentación y una muestra histórica, entregamos un <b>diagnóstico personalizado de sus productos clave y proyección de demanda</b>.
       </p>
@@ -614,23 +629,6 @@ def main():
 
     OUT_HTML.write_text(html_str, encoding="utf-8")
     print("HTML generado:", OUT_HTML)
-
-    with tempfile.TemporaryDirectory() as tmp:
-        res = subprocess.run([
-            str(EDGE_PATH),
-            "--headless",
-            "--disable-gpu",
-            "--no-pdf-header-footer",
-            f"--user-data-dir={tmp}",
-            f"--print-to-pdf={OUT_PDF}",
-            OUT_HTML.resolve().as_uri(),
-        ], capture_output=True, text=True)
-        print("Edge rc:", res.returncode)
-        if res.stderr:
-            print("Edge stderr:", res.stderr.strip())
-
-    print("PDF generado:", OUT_PDF, "| tamaño:", OUT_PDF.stat().st_size, "bytes")
-
 
 if __name__ == "__main__":
     main()
