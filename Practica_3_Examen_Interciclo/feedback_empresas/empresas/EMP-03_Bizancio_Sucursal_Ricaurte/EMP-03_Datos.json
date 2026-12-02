@@ -1,0 +1,45 @@
+{
+  "codigo": "EMP-03",
+  "carpeta": "EMP-03_Bizancio_Sucursal_Ricaurte",
+  "fecha": "01/12/2026",
+  "modalidad": "Presencial",
+  "empresa": "Bizancio - Sucursal Ricaurte",
+  "giro": "Mueblería y tecnología",
+  "sector_grupo": "Mueblería y Tecnología",
+  "entrevistado": "Bryam Arias",
+  "cargo": "Administrador",
+  "telefono": "0989347144",
+  "correo": "No proporcionado",
+  "ciudad": "Cuenca - Ricaurte",
+  "ciudad_base": "Cuenca",
+  "sucursales": 2,
+  "skus": 900,
+  "skus_txt": "Aprox. 900",
+  "likert": [
+    4,
+    5,
+    5,
+    4,
+    5
+  ],
+  "planificacion": [
+    "Reportes de POS / ERP"
+  ],
+  "dolor": [
+    "Quiebre de stock (agotados)",
+    "Sobrestock / capital detenido",
+    "Picos en feriados o promociones"
+  ],
+  "registro_historial": [
+    "Sí, exportable (CSV / Excel)",
+    "Sí, dentro de POS/ERP"
+  ],
+  "sistema": "ERP/POS",
+  "variables_clave": "Quincenas, feriados, promociones a crédito, precio, temporada, campañas en redes, disponibilidad del proveedor y tiempo de entrega.",
+  "mas_valorado": "La clasificación de productos por rotación y el pronóstico por sucursal permiten evitar exceso de muebles costosos y mantener disponibles los equipos más solicitados.",
+  "mejoras_sugeridas": "Separar ventas al contado y a crédito; considerar entregas pendientes, inventario en bodega y traslados entre las dos sucursales.",
+  "disposicion_piloto": "Tal vez (requiere aprobación)",
+  "proximo_paso": "Solicitar autorización y preparar una muestra anonimizada por producto, fecha, sucursal y forma de pago.",
+  "estudiantes_entrevistadores": "PM Angel Patricio Lucero Loja, Joel Fernando Mejia Quizhpi, Elian David Villa Hernandez, Erick Andres Salinas Otavalo",
+  "promedio_likert": 4.6
+}

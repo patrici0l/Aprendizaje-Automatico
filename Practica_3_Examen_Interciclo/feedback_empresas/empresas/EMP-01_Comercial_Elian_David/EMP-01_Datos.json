@@ -1,0 +1,45 @@
+{
+  "codigo": "EMP-01",
+  "carpeta": "EMP-01_Comercial_Elian_David",
+  "fecha": "01/12/2026",
+  "modalidad": "Presencial",
+  "empresa": "Comercial Elian David",
+  "giro": "Papelería",
+  "sector_grupo": "Papelerías",
+  "entrevistado": "Luz",
+  "cargo": "Vendedora",
+  "telefono": "0961441043",
+  "correo": "No proporcionado",
+  "ciudad": "Chordeleg",
+  "ciudad_base": "Chordeleg",
+  "sucursales": 1,
+  "skus": 1200,
+  "skus_txt": "Aprox. 1.200",
+  "likert": [
+    5,
+    5,
+    4,
+    4,
+    5
+  ],
+  "planificacion": [
+    "Reportes de POS / ERP"
+  ],
+  "dolor": [
+    "Quiebre de stock (agotados)",
+    "Sobrestock / capital detenido",
+    "Picos en feriados o promociones"
+  ],
+  "registro_historial": [
+    "Sí, exportable (CSV / Excel)",
+    "Sí, dentro de POS/ERP"
+  ],
+  "sistema": "ERP/POS",
+  "variables_clave": "Inicio de clases, listas escolares, quincenas, feriados, promociones, precio y disponibilidad de los proveedores.",
+  "mas_valorado": "El pronóstico por producto y la alerta de posibles faltantes fueron lo más útil. El gráfico por semanas permite anticipar la temporada escolar y comprar con más seguridad.",
+  "mejoras_sugeridas": "El modelo debe ser sencillo, separar productos escolares de oficina y permitir corregir pedidos cuando cambien las listas de útiles o los precios del proveedor.",
+  "disposicion_piloto": "Sí, comparte muestra",
+  "proximo_paso": "Revisar y anonimizar ventas de los últimos 12 meses; enviar muestra en una semana.",
+  "estudiantes_entrevistadores": "PM Angel Patricio Lucero Loja, Joel Fernando Mejia Quizhpi, Elian David Villa Hernandez, Erick Andres Salinas Otavalo",
+  "promedio_likert": 4.6
+}

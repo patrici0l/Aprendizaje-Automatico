@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>EMP-02 — CopyPapel</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 210mm; height: 297mm; overflow: hidden;
+    font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  
+  .ficha-page {
+    width: 210mm;
+    height: 297mm;
+    padding: 8.5mm 11mm 7.5mm 11mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4.5px;
+    overflow: hidden;
+    background: #FFFFFF;
+    color: #1E293B;
+  }
+  .f-header {
+    border-bottom: 2.3px solid #1B365D;
+    padding-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .f-header h2 {
+    font-size: 11.8pt;
+    font-weight: 800;
+    color: #1B365D;
+    line-height: 1.12;
+  }
+  .f-header .sub {
+    font-size: 7.9pt;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .f-meta {
+    text-align: right;
+    font-size: 7.5pt;
+    color: #1E293B;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .f-meta strong { color: #1B365D; }
+  .f-sec {
+    border: 1px solid #CBD5E1;
+    border-top: 2.2px solid #1B365D;
+    padding: 4.5px 7.5px;
+  }
+  .f-sec.steel { border-top-color: #5A7D9A; }
+  .f-sec-title {
+    font-size: 8.0pt;
+    font-weight: 800;
+    color: #1B365D;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .f-sec.steel .f-sec-title { color: #334155; }
+  .f-grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 10px;
+    font-size: 7.7pt;
+  }
+  .f-grid3 {
+    display: grid;
+    grid-template-columns: 1.3fr 0.75fr 0.95fr;
+    gap: 3px 10px;
+    font-size: 7.7pt;
+    margin-top: 3px;
+  }
+  .f-kv {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 2.5px 5.5px;
+  }
+  .f-kv b { color: #1B365D; display: block; font-size: 7.0pt; text-transform: uppercase; }
+  table.f-likert {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+  }
+  table.f-likert th {
+    background: #F1F5F9;
+    color: #1B365D;
+    padding: 3px 5px;
+    border: 1px solid #CBD5E1;
+    text-align: center;
+  }
+  table.f-likert th.left { text-align: left; }
+  table.f-likert td {
+    padding: 3.2px 5px;
+    border: 1px solid #CBD5E1;
+  }
+  table.f-likert td.c { text-align: center; width: 24px; font-weight: 700; color: #1B365D; }
+  table.f-likert td.v { width: 72px; font-weight: 700; color: #0F766E; text-align: center; }
+  .f-q { font-size: 7.6pt; margin-bottom: 3.5px; line-height: 1.28; }
+  .f-q:last-child { margin-bottom: 0; }
+  .f-ql { font-weight: 700; color: #1B365D; }
+  .f-ans {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 3px 6px;
+    margin-top: 1.5px;
+    font-size: 7.55pt;
+    line-height: 1.28;
+  }
+  .f-sig {
+    display: grid;
+    grid-template-columns: 1.65fr 0.85fr;
+    gap: 10px;
+    font-size: 7.4pt;
+  }
+  .f-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 6.8pt;
+    color: #64748B;
+    border-top: 1px solid #CBD5E1;
+    padding-top: 2.5px;
+  }
+
+</style>
+</head>
+<body>
+<div class="ficha-page">
+
+  <div class="f-header">
+    <div>
+      <h2>FICHA DE RETROALIMENTACIÓN EMPRESARIAL — EMP-02</h2>
+      <div class="sub">CopyPapel (Papelería, copias e impresión) • Evaluación del Reporte Ejecutivo y Levantamiento de Requerimientos</div>
+    </div>
+    <div class="f-meta">
+      <strong>EMP-02</strong><br>
+      Fecha: 01/12/2026 | Modalidad: [X] Presencial
+    </div>
+  </div>
+
+  <div class="f-sec">
+    <div class="f-sec-title"><span>1. Datos de la Empresa y Contacto</span><span>Uso Académico Confidencial</span></div>
+    <div class="f-grid2">
+      <div class="f-kv"><b>Empresa / Local</b>CopyPapel</div>
+      <div class="f-kv"><b>Giro / Sector Retail</b>Papelería, copias e impresión</div>
+      <div class="f-kv"><b>Entrevistado/a y Cargo</b>Mario Otavalo — Encargado</div>
+      <div class="f-kv"><b>Teléfono / WhatsApp &amp; Correo</b>0960630184 | No proporcionado</div>
+    </div>
+    <div class="f-grid3">
+      <div class="f-kv"><b>Ciudad / Ubicación</b>Chordeleg</div>
+      <div class="f-kv"><b>N.º Sucursales</b>1</div>
+      <div class="f-kv"><b>SKUs Aproximados</b>Aprox. 1.800</div>
+    </div>
+  </div>
+
+  <div class="f-sec steel">
+    <div class="f-sec-title"><span>2. Evaluación del Reporte Ejecutivo y Propuesta (1 = Muy bajo · 5 = Muy alto)</span><span>Prom: 4,80/5</span></div>
+    <table class="f-likert">
+      <thead><tr><th class="left">Criterio evaluado</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Valor</th></tr></thead>
+      <tbody><tr><td>Claridad visual del reporte (sin jerga técnica)</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[X]</td><td class='v'>Muy alto (5/5)</td></tr><tr><td>Relevancia del problema (quiebres y sobrestock)</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[X]</td><td class='v'>Muy alto (5/5)</td></tr><tr><td>Utilidad del pronóstico semanal y simulación de descuentos</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[X]</td><td class='v'>Muy alto (5/5)</td></tr><tr><td>Confianza y comprensión de los resultados del modelo</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[X]</td><td class='c'>[ ]</td><td class='v'>Alto (4/5)</td></tr><tr><td>Interés en piloto con datos históricos reales</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[ ]</td><td class='c'>[X]</td><td class='v'>Muy alto (5/5)</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="f-sec">
+    <div class="f-sec-title"><span>3. Diagnóstico Operativo y Disponibilidad de Datos</span></div>
+    <div class="f-q"><span class="f-ql">3.1 Planificación actual de compras:</span> <b>[&nbsp;]</b> Intuición / experiencia &nbsp; <b>[&nbsp;]</b> Excel manual &nbsp; <b>[X]</b> Reportes de POS / ERP &nbsp; <b>[&nbsp;]</b> Otro</div>
+    <div class="f-q"><span class="f-ql">3.2 Principal dolor operativo:</span> <b>[X]</b> Quiebre de stock (agotados) &nbsp; <b>[X]</b> Sobrestock / capital detenido &nbsp; <b>[&nbsp;]</b> Caducidad / mermas &nbsp; <b>[X]</b> Picos en feriados o promociones</div>
+    <div class="f-q"><span class="f-ql">3.3 Registro de historial:</span> <b>[X]</b> Sí, exportable (CSV / Excel) &nbsp; <b>[X]</b> Sí, dentro de POS/ERP &nbsp; <b>[&nbsp;]</b> Parcial / solo facturas &nbsp; <b>[&nbsp;]</b> No registran &nbsp;|&nbsp; <b>Sistema:</b> ERP/POS</div>
+    <div class="f-q"><span class="f-ql">3.4 Variables clave que afectan su demanda:</span>
+      <div class="f-ans">Temporada escolar, trabajos de instituciones, quincena, feriados, promociones, volumen de copias y disponibilidad de insumos.</div>
+    </div>
+  </div>
+
+  <div class="f-sec steel">
+    <div class="f-sec-title"><span>4. Retroalimentación Cualitativa y Acuerdos del Pitch</span></div>
+    <div class="f-q"><span class="f-ql">4.1 Lo más valorado del reporte y propuesta:</span>
+      <div class="f-ans">La simulación de descuentos y la comparación entre demanda esperada y existencias ayudan a decidir cuánto comprar sin inmovilizar dinero.</div>
+    </div>
+    <div class="f-q"><span class="f-ql">4.2 Dudas, objeciones o mejoras sugeridas para adaptar el modelo:</span>
+      <div class="f-ans">Conviene incluir papel, tinta y tóner como insumos críticos, además de una vista diaria para semanas de matrículas y entregas de proyectos.</div>
+    </div>
+    <div class="f-q"><span class="f-ql">4.3 Disposición para compartir muestra anonimizada:</span> <b>[X]</b> Sí, comparte muestra &nbsp; <b>[&nbsp;]</b> Tal vez (requiere aprobación) &nbsp; <b>[&nbsp;]</b> No por ahora, solo feedback</div>
+    <div class="f-q"><span class="f-ql">Próximo paso acordado:</span>
+      <div class="f-ans">Exportar tres meses de ventas del POS y validar nombres/códigos de productos antes del piloto.</div>
+    </div>
+  </div>
+
+  <div class="f-sec">
+    <div class="f-sec-title"><span>5. Registro y Validación de la Entrevista</span></div>
+    <div class="f-sig">
+      <div class="f-kv"><b>Equipo de Estudiantes (UPS)</b>PM Angel Patricio Lucero Loja, Joel Fernando Mejia Quizhpi, Elian David Villa Hernandez, Erick Andres Salinas Otavalo</div>
+      <div class="f-kv"><b>Representante de la Empresa</b>Mario Otavalo (Encargado)</div>
+    </div>
+  </div>
+
+  <div class="f-footer">
+    <span>Universidad Politécnica Salesiana • Aprendizaje Automático — Examen Interciclo</span>
+    <span>Ficha Individual EMP-02 — Actividad 3.6</span>
+  </div>
+
+</div>
+</body>
+</html>
