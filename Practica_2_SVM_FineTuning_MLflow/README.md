@@ -6,9 +6,15 @@
 
 ---
 
+## Material de entrega
+
+- [Reporte ejecutivo](reportes/Reporte_Ejecutivo_Prediccion_Demanda_Retail.pdf) y [versión con MLflow](reportes/Reporte_Ejecutivo_Prediccion_Demanda_Retail_con_MLflow.pdf).
+- [Guía de exposición de Patricio Lucero](docs/PMLucero.md) y [guías de laboratorio](docs/).
+- [Generador del reporte HTML](scripts/generar_reporte_ejecutivo.py). Desde esta práctica, ejecuta `python scripts/generar_reporte_ejecutivo.py` con el entorno del proyecto.
+
 ## Estructura en 2 Cuadernos (`.ipynb` y `.html`)
 
-1. **[`Experimentos_MLflow.ipynb`](Experimentos_MLflow.ipynb)** / **[`Experimentos_MLflow.html`](Experimentos_MLflow.html)** (Cuaderno 1 — Limpieza, *Fine Tuning* de 24 Combinaciones y Registro en MLflow):
+1. **[`Experimentos_MLflow.ipynb`](Experimentos_MLflow.ipynb)** / **[`Experimentos_MLflow.html`](exportaciones/Experimentos_MLflow.html)** (Cuaderno 1 — Limpieza, *Fine Tuning* de 24 Combinaciones y Registro en MLflow):
    - **Punto 1:** Configuración del servidor MLflow con base SQLite (`mlflow.db`) y almacén de artefactos (`mlruns/`).
    - **Punto 2:** Limpieza de datos (0 nulos, 0 duplicados), extracción de variables de calendario desde `fecha_venta` (`dia_semana`, `es_fin_de_semana`), `StandardScaler` (6 variables numéricas), `OneHotEncoder` (2 categóricas) y partición estratificada 80/20 (480 entrenamiento / 120 prueba).
    - **Punto 3:** Entrenamiento y validación cruzada (5 *folds*) de **24 combinaciones** (**4 kernels**: `linear`, `poly`, `rbf`, `sigmoid` × **6 valores de $C \in \{0.1, 0.5, 1.0, 5.0, 10.0, 100.0\}$**), registrando las 24 corridas (`Rank_01` a `Rank_24`) con 6 métricas (`RMSE_CV`, `STD_CV`, `RMSE_Train_CV`, `RMSE_Test`, `MAE_Test`, `R2_Test`) y guardando los **4 mejores modelos en la pestaña `Models`** de MLflow.
@@ -16,7 +22,7 @@
    - **Punto 5:** Exportación a `modelos/` de los 4 mejores modelos por kernel, el Mejor Modelo Global (`Rank_01_SVR_poly_C5.0`) y el Peor Modelo Global (`Rank_24_SVR_sigmoid_C0.1`).
    - *Cada punto incluye al final su propio bloque de **Conclusión y Recomendación**, más la sección general de Conclusiones, Recomendaciones y Referencias APA.*
 
-2. **[`Practica2.ipynb`](Practica2.ipynb)** / **[`Practica2.html`](Practica2.html)** (Cuaderno 2 — Predicción por Producto y Fecha, Mejor vs. Peor Modelo, Nuevos Samples y Explicabilidad):
+2. **[`Practica2.ipynb`](Practica2.ipynb)** / **[`Practica2.html`](exportaciones/Practica2.html)** (Cuaderno 2 — Predicción por Producto y Fecha, Mejor vs. Peor Modelo, Nuevos Samples y Explicabilidad):
    - **Punto 1:** Carga de los 4 mejores modelos por kernel y del Peor Modelo Global desde `modelos/`.
    - **Punto 2:** Carga del dataset limpio y catálogo de los 10 productos.
    - **Punto 3 (Mejor Modelo):** Predicción por producto y fecha y gráfica de **2 ítems específicos (`ID 4` e `ID 70`) con el MEJOR MODELO (`Rank_01_SVR_poly_C5.0`)** frente al Valor Real (`Error: 0.23%` y `0.14%`).
@@ -60,9 +66,9 @@
 ---
 
 ## Cómo Abrir MLflow UI
-Ejecutar desde la raíz del repositorio:
+Ejecutar desde la carpeta de esta práctica:
 ```powershell
-.\.venv\Scripts\python.exe -m mlflow server --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlruns
+..\.venv\Scripts\python.exe -m mlflow server --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlruns
 ```
 Abrir **`http://127.0.0.1:5000`** y seleccionar **`Model training`** arriba a la izquierda:
 - **`Runs` (vista gráfica `📈`):** muestra las **24 combinaciones** en las 6 gráficas de métricas.

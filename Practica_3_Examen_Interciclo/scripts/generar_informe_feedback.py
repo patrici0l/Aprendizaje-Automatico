@@ -8,7 +8,6 @@ de 8 páginas A4 (3 páginas ejecutivas + 5 anexos individuales).
 
 import csv
 import html
-import json
 import subprocess
 import tempfile
 from pathlib import Path
@@ -19,12 +18,10 @@ import numpy as np
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 FB_DIR = BASE_DIR / "feedback_empresas"
-EMP_ROOT = FB_DIR / "empresas"
 ART_DIR = BASE_DIR / "artefactos"
 REP_DIR = BASE_DIR / "reportes"
 EDGE_PATH = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 
-EMP_ROOT.mkdir(parents=True, exist_ok=True)
 ART_DIR.mkdir(parents=True, exist_ok=True)
 REP_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -675,24 +672,9 @@ def generar_figuras_consolidadas():
 
 
 def main():
-    # 1. Crear carpetas por empresa y exportar consolidados JSON/CSV
+    # 1. Exportar el consolidado CSV
     resumen_rows = []
     for emp in EMPRESAS:
-        comp_dir = EMP_ROOT / emp["carpeta"]
-        (comp_dir / "datos_muestra").mkdir(parents=True, exist_ok=True)
-
-        emp_full = {**emp, "estudiantes_entrevistadores": ESTUDIANTES, "promedio_likert": round(sum(emp["likert"]) / 5, 2)}
-        (comp_dir / f"{emp['codigo']}_Datos.json").write_text(
-            json.dumps(emp_full, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
-        (comp_dir / f"{emp['codigo']}_Ficha_Feedback.md").write_text(
-            generar_ficha_markdown(emp), encoding="utf-8"
-        )
-        html_p = comp_dir / f"{emp['codigo']}_Ficha_Feedback.html"
-        html_p.write_text(generar_ficha_html_completa(emp), encoding="utf-8")
-
-        (comp_dir / "README.md").write_text(generar_readme_empresa(emp), encoding="utf-8")
-
         resumen_rows.append({
             "Codigo": emp["codigo"],
             "Empresa": emp["empresa"],
@@ -713,15 +695,6 @@ def main():
             "Proximo_Paso": emp["proximo_paso"],
         })
 
-    (FB_DIR / "consolidado_feedback.json").write_text(
-        json.dumps({
-            "estudiantes": ESTUDIANTES,
-            "n_empresas_entrevistadas": len(EMPRESAS),
-            "empresas": EMPRESAS,
-            "visitas_no_concretadas": VISITAS_NO_CONCRETADAS,
-        }, indent=2, ensure_ascii=False),
-        encoding="utf-8",
-    )
     with open(FB_DIR / "consolidado_feedback.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(resumen_rows[0].keys()))
         writer.writeheader()
@@ -1118,7 +1091,6 @@ body,body * {{color:#000!important}} .sec-title,.f-sec-title,.header,.f-header,t
     out_html = REP_DIR / "Informe_Consolidado_Feedback_Empresas.html"
     out_html.write_text(informe_html, encoding="utf-8")
 
-    print("Carpetas individuales creadas en:", EMP_ROOT)
     print("Informe consolidado HTML:", out_html)
 
 

@@ -15,7 +15,7 @@ Este repositorio organiza de forma separada las prácticas de la asignatura y el
 
 2. **[`Practica_2_SVM_FineTuning_MLflow/`](Practica_2_SVM_FineTuning_MLflow/README.md)**
    - **Tema:** Máquinas de Soporte Vectorial (SVR) — *Fine Tuning* (24 combinaciones), seguimiento en MLflow, evaluación, explicabilidad y Reporte Ejecutivo.
-   - **Contenido principal:** `Experimentos_MLflow.ipynb`/`.html`, `Practica2.ipynb`/`.html`, `mlflow.db`, `mlruns/`, `modelos/`, `artefactos_mlflow/`, `data/`, `docs/`, `output/`, `generar_reporte_ejecutivo.py`, `Reporte_Ejecutivo_Prediccion_Demanda_Retail.pdf`, `PMLucero.md`.
+   - **Contenido principal:** `Experimentos_MLflow.ipynb`, `Practica2.ipynb`, `exportaciones/`, `mlflow.db`, `mlruns/`, `modelos/`, `artefactos_mlflow/`, `data/`, `docs/`, `scripts/`, `reportes/`.
 
 3. **[`Practica_3_Examen_Interciclo/`](Practica_3_Examen_Interciclo/README.md)**
    - **Tema:** Examen Interciclo — Machine Learning (RNN, SVM) aplicado en Retail (Actividades 3.1 – 3.7).

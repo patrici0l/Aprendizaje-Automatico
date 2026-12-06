@@ -1,5 +1,0 @@
-Codigo,Empresa,Giro,Ciudad,Contacto,Telefono,Sucursales,SKUs_Aprox,C1_Claridad,C2_Relevancia,C3_Utilidad,C4_Confianza,C5_Piloto,Promedio,ERP_POS_Exportable,Disposicion_Piloto,Proximo_Paso
-EMP-01,Comercial Elian David,Papelería,Chordeleg,Luz (Vendedora),0961441043,1,1200,5,5,4,4,5,4.6,Sí,"Sí, comparte muestra",Revisar y anonimizar ventas de los últimos 12 meses; enviar muestra en una semana.
-EMP-02,CopyPapel,"Papelería, copias e impresión",Chordeleg,Mario Otavalo (Encargado),0960630184,1,1800,5,5,5,4,5,4.8,Sí,"Sí, comparte muestra",Exportar tres meses de ventas del POS y validar nombres/códigos de productos antes del piloto.
-EMP-03,Bizancio - Sucursal Ricaurte,Mueblería y tecnología,Cuenca - Ricaurte,Bryam Arias (Administrador),0989347144,2,900,4,5,5,4,5,4.6,Sí,Tal vez (requiere aprobación),"Solicitar autorización y preparar una muestra anonimizada por producto, fecha, sucursal y forma de pago."
-EMP-04,Bizancio - Sucursal San Blas,Mueblería,San Blas - Cuenca,Marlene (Vendedora),0991929417,1,550,5,5,4,4,5,4.6,Sí,Tal vez (requiere aprobación),Coordinar con administración el acceso a datos y definir un catálogo único para las sucursales.
