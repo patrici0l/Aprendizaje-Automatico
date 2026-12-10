@@ -21,6 +21,10 @@ Este repositorio organiza de forma separada las prácticas de la asignatura y el
    - **Tema:** Examen Interciclo — Machine Learning (RNN, SVM) aplicado en Retail (Actividades 3.1 – 3.7).
    - **Estructura:** `data/`, `notebooks/`, `modelos/`, `artefactos/`, `reportes/`, `feedback_empresas/`.
 
+4. **[`Practica_4_Arboles_RF_Explicacion/`](Practica_4_Arboles_RF_Explicacion/README.md)**
+   - **Tema:** Árboles de decisión, Random Forest (RF) y Explicación de Predicciones.
+   - **Contenido:** Cuaderno(s) `.ipynb` y exportación `.html` en la carpeta raíz de la práctica.
+
 ---
 
 ## Cómo Abrir MLflow UI (Práctica 2)
