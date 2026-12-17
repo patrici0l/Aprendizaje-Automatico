@@ -23,7 +23,7 @@ Este repositorio organiza de forma separada las prácticas de la asignatura y el
 
 4. **[`Practica_4_Arboles_RF_Explicacion/`](Practica_4_Arboles_RF_Explicacion/README.md)**
    - **Tema:** Árboles de decisión, Random Forest (RF) y Explicación de Predicciones.
-   - **Contenido:** Cuaderno(s) `.ipynb` y exportación `.html` en la carpeta raíz de la práctica.
+   - **Contenido:** Dos cuadernos. El primero implementa y compara Random Forest. El segundo carga el modelo para predecir y explicar los resultados.
 
 ---
 
